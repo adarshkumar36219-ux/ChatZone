@@ -295,7 +295,6 @@
       <div class="badge" id="connBadge">ChatZone Live</div>
     </header>
 
-    <!-- लॉगिन / रजिस्टर कार्ड -->
     <section class="card" id="authSection">
       <h2>खाता बनाएँ या लॉगिन करें</h2>
       <p class="subtext">Email और Password डालकर नया खाता बनाएँ या पहले से बने खाते में लॉगिन करें।</p>
@@ -314,7 +313,6 @@
       <div class="status-msg" id="statusMsg"></div>
     </section>
 
-    <!-- लॉगिन होने के बाद पूरा डैशबोर्ड -->
     <section class="card hidden" id="homeSection">
       <div class="user-box">
         <div>
@@ -324,19 +322,16 @@
         <button type="button" class="danger" id="logoutBtn">लॉगआउट</button>
       </div>
 
-      <!-- Display Name सेट करें -->
       <div class="inline-row">
         <input type="text" id="displayNameInput" placeholder="अपना नाम लिखें (जैसे: आदर्श)">
         <button type="button" class="small-btn secondary" id="saveNameBtn">नाम सेव</button>
       </div>
 
-      <!-- Global vs Private 1-on-1 स्विचर -->
       <div class="mode-tabs">
         <button type="button" id="globalTabBtn" class="active-tab">Global Room</button>
         <button type="button" id="dmTabBtn" class="secondary">Private 1-on-1</button>
       </div>
 
-      <!-- Private 1-on-1 चैट चुनने का पैनल -->
       <div class="dm-panel hidden" id="dmPanel">
         <div class="inline-row" style="margin-bottom: 4px;">
           <input type="email" id="targetEmailInput" placeholder="जिससे बात करनी है उसका Email">
@@ -363,28 +358,10 @@
     </section>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      signOut,
-      updateProfile,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      addDoc,
-      query,
-      orderBy,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+  <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBBFrBtxpwqaOZ_nM8NVTkaC6n-P2Hj6aM",
       authDomain: "chatzone-59c37.firebaseapp.com",
@@ -395,9 +372,10 @@
       measurementId: "G-SXD68FC3ZJ"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const serverTimestamp = firebase.firestore.FieldValue.serverTimestamp;
 
     const authSection = document.getElementById("authSection");
     const homeSection = document.getElementById("homeSection");
@@ -430,8 +408,8 @@
     let currentUser = null;
     let unsubscribeMessages = null;
     let unsubscribeUsers = null;
-    let activeMode = "global"; // "global" | "dm"
-    let activeDmPartner = null; // { uid, email, name }
+    let activeMode = "global";
+    let activeDmPartner = null;
     let usersMap = new Map();
 
     function getUserDisplayLabel(user) {
@@ -489,16 +467,15 @@
     function getMessagesCollectionRef() {
       if (activeMode === "dm" && currentUser && activeDmPartner?.uid) {
         const chatId = getDmChatId(currentUser.uid, activeDmPartner.uid);
-        return collection(db, "chats", chatId, "messages");
+        return db.collection("chats").doc(chatId).collection("messages");
       }
-      return collection(db, "messages");
+      return db.collection("messages");
     }
 
     async function syncUserProfileDoc(user) {
       if (!user) return;
       try {
-        await setDoc(
-          doc(db, "users", user.uid),
+        await db.collection("users").doc(user.uid).set(
           {
             uid: user.uid,
             email: (user.email || "").toLowerCase(),
@@ -533,7 +510,7 @@
         unsubscribeUsers();
         unsubscribeUsers = null;
       }
-      unsubscribeUsers = onSnapshot(collection(db, "users"), (snapshot) => {
+      unsubscribeUsers = db.collection("users").onSnapshot((snapshot) => {
         usersMap.clear();
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
@@ -549,11 +526,9 @@
         unsubscribeMessages = null;
       }
 
-      const colRef = getMessagesCollectionRef();
-      const q = query(colRef, orderBy("createdAt", "asc"));
+      const q = getMessagesCollectionRef().orderBy("createdAt", "asc");
 
-      unsubscribeMessages = onSnapshot(
-        q,
+      unsubscribeMessages = q.onSnapshot(
         (snapshot) => {
           messagesBox.innerHTML = "";
           if (snapshot.empty) {
@@ -650,4 +625,171 @@
         return;
       }
       if (currentUser && targetEmail === (currentUser.email || "").toLowerCase()) {
-        showChatStatus("कृपया किसी दूसरे यूज़र का Email लिखे
+        showChatStatus("कृपया किसी दूसरे यूज़र का Email लिखें।", true);
+        return;
+      }
+
+      let found = null;
+      usersMap.forEach((u) => {
+        if ((u.email || "").toLowerCase() === targetEmail) {
+          found = u;
+        }
+      });
+
+      if (!found) {
+        showChatStatus("यह Email अभी यूज़र्स लिस्ट में नहीं दिखा है। पहले उस खाते से लॉगिन किया होना ज़रूरी है।", true);
+        return;
+      }
+
+      openPrivateChatWithUser(found);
+    });
+
+    saveNameBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      const newName = displayNameInput.value.trim();
+      if (!newName) {
+        showChatStatus("कृपया अपना नाम लिखें।", true);
+        return;
+      }
+      saveNameBtn.disabled = true;
+      try {
+        await currentUser.updateProfile({ displayName: newName });
+        await syncUserProfileDoc(currentUser);
+        refreshUserHeader();
+        showChatStatus("नाम सेव हो गया!");
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        saveNameBtn.disabled = false;
+      }
+    });
+
+    registerBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        showStatus("कृपया Email और Password दोनों भरें।", true);
+        return;
+      }
+      registerBtn.disabled = true;
+      showStatus("खाता बनाया जा रहा है...");
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await syncUserProfileDoc(cred.user);
+        showStatus("खाता सफलतापूर्वक बन गया!");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        registerBtn.disabled = false;
+      }
+    });
+
+    loginBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        showStatus("कृपया Email और Password दोनों भरें।", true);
+        return;
+      }
+      loginBtn.disabled = true;
+      showStatus("लॉगिन किया जा रहा है...");
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+        await syncUserProfileDoc(cred.user);
+        showStatus("सफलतापूर्वक लॉगिन हो गया!");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        if (unsubscribeUsers) {
+          unsubscribeUsers();
+          unsubscribeUsers = null;
+        }
+        activeDmPartner = null;
+        await auth.signOut();
+        emailInput.value = "";
+        passwordInput.value = "";
+        displayNameInput.value = "";
+        targetEmailInput.value = "";
+        showStatus("आप लॉगआउट हो गए हैं।");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        logoutBtn.disabled = false;
+      }
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !currentUser) return;
+
+      if (activeMode === "dm" && !activeDmPartner) {
+        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र का Email चुनें।", true);
+        return;
+      }
+
+      sendBtn.disabled = true;
+      showChatStatus("");
+      try {
+        const payload = {
+          text,
+          senderUid: currentUser.uid,
+          senderName: getUserDisplayLabel(currentUser),
+          senderEmail: currentUser.email || "Logged in user",
+          createdAt: serverTimestamp()
+        };
+        if (activeMode === "dm" && activeDmPartner) {
+          payload.recipientUid = activeDmPartner.uid;
+          payload.recipientEmail = activeDmPartner.email || "";
+        }
+
+        await getMessagesCollectionRef().add(payload);
+        messageInput.value = "";
+        messageInput.focus();
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      if (user) {
+        authSection.classList.add("hidden");
+        homeSection.classList.remove("hidden");
+        refreshUserHeader();
+        await syncUserProfileDoc(user);
+        startListeningUsers();
+        if (activeMode === "dm" && activeDmPartner) {
+          startListeningMessages();
+        } else {
+          switchToGlobalRoom();
+        }
+      } else {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        if (unsubscribeUsers) {
+          unsubscribeUsers();
+          unsubscribeUsers = null;
+        }
+        homeSection.classList.add("hidden");
+        authSection.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
