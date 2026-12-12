@@ -84,9 +84,11 @@
       margin-bottom: 6px;
     }
     h3 {
-      font-size: 14px;
+      font-size: 13px;
       margin-bottom: 8px;
-      color: #e5e7eb;
+      color: #d1d5db;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     .subtext {
       font-size: 13px;
@@ -235,6 +237,7 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 5px;
+      overflow: hidden;
     }
     .cf-avatar-inner {
       width: 100%;
@@ -247,6 +250,7 @@
       font-weight: 800;
       font-size: 15px;
       color: #ffffff;
+      overflow: hidden;
     }
     .cf-name {
       font-size: 11px;
@@ -297,6 +301,22 @@
       font-size: 15px;
       color: #ffffff;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar img, .cf-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .dummy-tag {
+      font-size: 10px;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 600;
     }
     .chat-row-info {
       flex: 1;
@@ -403,35 +423,25 @@
       background: #1e2740;
       border: 1px solid rgba(255, 255, 255, 0.06);
       align-self: flex-start;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .msg-item.mine {
       align-self: flex-end;
       background: linear-gradient(135deg, #2563eb, #4338ca);
+      cursor: pointer;
     }
-    .msg-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 2px;
+    .msg-item.mine.selected {
+      outline: 2px solid #fbbf24;
     }
     .msg-sender {
       font-size: 11px;
       color: #93c5fd;
+      margin-bottom: 2px;
       font-weight: 600;
     }
     .msg-item.mine .msg-sender {
       color: #dbeafe;
-    }
-    .msg-del-btn {
-      width: auto;
-      padding: 1px 6px;
-      font-size: 10px;
-      border-radius: 6px;
-      background: rgba(248, 113, 113, 0.2);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: #fecaca;
-      font-weight: 600;
     }
     .msg-footer {
       display: flex;
@@ -439,6 +449,11 @@
       align-items: center;
       gap: 6px;
       margin-top: 3px;
+    }
+    .msg-edited-tag {
+      font-size: 10px;
+      color: #cbd5e1;
+      font-style: italic;
     }
     .msg-vanish-tag {
       font-size: 10px;
@@ -449,6 +464,26 @@
       font-size: 10px;
       color: #cbd5e1;
       opacity: 0.85;
+    }
+    .msg-action-bar {
+      background: #182034;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .msg-action-label {
+      font-size: 12px;
+      color: #fde68a;
+      font-weight: 600;
+    }
+    .msg-action-btns {
+      display: flex;
+      gap: 6px;
     }
     .empty-msg {
       text-align: center;
@@ -474,12 +509,18 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .profile-avatar {
-      width: 52px;
-      height: 52px;
-      font-size: 20px;
+      width: 58px;
+      height: 58px;
+      font-size: 21px;
+    }
+    .photo-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .profile-name {
       font-size: 16px;
@@ -502,7 +543,7 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 15px;
       padding: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -628,13 +669,22 @@
             <div class="avatar" id="chatHeaderAvatar">C</div>
             <div class="chat-header-meta">
               <div class="chat-header-title" id="roomTitle">ChatZone Global Room</div>
-              <div class="chat-header-sub" id="roomSubtext">Real-Time Messaging</div>
+              <div class="chat-header-sub" id="roomSubtext">अपने मैसेज को दबाए रखें (Edit / Delete)</div>
             </div>
             <button type="button" class="fav-btn hidden" id="headerFavBtn">☆</button>
           </div>
 
           <div class="messages-box" id="messagesBox">
             <div class="empty-msg">मैसेज लोड हो रहे हैं...</div>
+          </div>
+
+          <div class="msg-action-bar hidden" id="msgActionBar">
+            <span class="msg-action-label" id="selectedMsgPreview">मैसेज चुना गया</span>
+            <div class="msg-action-btns">
+              <button type="button" class="icon-btn secondary" id="editSelectedMsgBtn">Edit</button>
+              <button type="button" class="icon-btn danger" id="deleteSelectedMsgBtn">Delete</button>
+              <button type="button" class="icon-btn secondary" id="cancelSelectionBtn">✕</button>
+            </div>
           </div>
 
           <form class="send-row" id="messageForm">
@@ -652,6 +702,12 @@
               <div class="profile-handle" id="currentUserHandle">@id</div>
               <div class="profile-email" id="currentUserEmail"></div>
             </div>
+          </div>
+
+          <input type="file" id="photoFileInput" accept="image/*" class="hidden">
+          <div class="photo-actions">
+            <button type="button" class="small-btn secondary" id="choosePhotoBtn">Profile Photo बदलें</button>
+            <button type="button" class="small-btn danger" id="removePhotoBtn">Photo हटाएँ</button>
           </div>
 
           <label for="displayNameInput">प्रोफ़ाइल नाम</label>
@@ -673,6 +729,15 @@
               <div class="setting-desc">चालू होने पर आपके भेजे मैसेज सामने वाले द्वारा पढ़े जाने के कुछ सेकंड बाद हट जाएंगे।</div>
             </div>
             <button type="button" class="toggle-btn secondary" id="autoDeleteToggleBtn">OFF</button>
+          </div>
+
+          <h3>टेस्टिंग टूल्स (6–7 Dummy Users)</h3>
+          <div class="setting-box">
+            <div>
+              <div class="setting-title">7 Dummy Test Users</div>
+              <div class="setting-desc">लिस्ट, सर्च और Favourite/Close Friends टेस्ट करने के लिए 7 नकली यूज़र जोड़ें या हटाएँ।</div>
+            </div>
+            <button type="button" class="toggle-btn secondary" id="toggleDummyUsersBtn">जोड़ें</button>
           </div>
 
           <button type="button" class="danger" id="logoutBtn">लॉगआउट करें</button>
@@ -708,6 +773,16 @@
     const db = firebase.firestore();
     const serverTimestamp = firebase.firestore.FieldValue.serverTimestamp;
 
+    const DUMMY_USERS = [
+      { uid: "dummy_rohan_01", name: "Rohan Verma", handle: "rohan_cz", email: "rohan.test@chatzone.local", isDummy: true },
+      { uid: "dummy_ananya_02", name: "Ananya Sharma", handle: "ananya_cz", email: "ananya.test@chatzone.local", isDummy: true },
+      { uid: "dummy_vikram_03", name: "Vikram Singh", handle: "vikram_cz", email: "vikram.test@chatzone.local", isDummy: true },
+      { uid: "dummy_pooja_04", name: "Pooja Yadav", handle: "pooja_cz", email: "pooja.test@chatzone.local", isDummy: true },
+      { uid: "dummy_kabir_05", name: "Kabir Gupta", handle: "kabir_cz", email: "kabir.test@chatzone.local", isDummy: true },
+      { uid: "dummy_neha_06", name: "Neha Mishra", handle: "neha_cz", email: "neha.test@chatzone.local", isDummy: true },
+      { uid: "dummy_arjun_07", name: "Arjun Patel", handle: "arjun_cz", email: "arjun.test@chatzone.local", isDummy: true }
+    ];
+
     const authSection = document.getElementById("authSection");
     const mainAppView = document.getElementById("mainAppView");
     const bottomNav = document.getElementById("bottomNav");
@@ -729,6 +804,9 @@
     const statusMsg = document.getElementById("statusMsg");
 
     const profileAvatar = document.getElementById("profileAvatar");
+    const photoFileInput = document.getElementById("photoFileInput");
+    const choosePhotoBtn = document.getElementById("choosePhotoBtn");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
     const currentUserName = document.getElementById("currentUserName");
     const currentUserHandle = document.getElementById("currentUserHandle");
     const currentUserEmail = document.getElementById("currentUserEmail");
@@ -737,6 +815,7 @@
     const usernameInput = document.getElementById("usernameInput");
     const saveIdBtn = document.getElementById("saveIdBtn");
     const autoDeleteToggleBtn = document.getElementById("autoDeleteToggleBtn");
+    const toggleDummyUsersBtn = document.getElementById("toggleDummyUsersBtn");
 
     const chatSearchInput = document.getElementById("chatSearchInput");
     const openNewChatBtn = document.getElementById("openNewChatBtn");
@@ -756,6 +835,11 @@
     const roomSubtext = document.getElementById("roomSubtext");
     const headerFavBtn = document.getElementById("headerFavBtn");
     const messagesBox = document.getElementById("messagesBox");
+    const msgActionBar = document.getElementById("msgActionBar");
+    const selectedMsgPreview = document.getElementById("selectedMsgPreview");
+    const editSelectedMsgBtn = document.getElementById("editSelectedMsgBtn");
+    const deleteSelectedMsgBtn = document.getElementById("deleteSelectedMsgBtn");
+    const cancelSelectionBtn = document.getElementById("cancelSelectionBtn");
     const messageForm = document.getElementById("messageForm");
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
@@ -763,14 +847,18 @@
 
     let currentUser = null;
     let currentHandle = "";
+    let currentPhotoUrl = "";
     let deleteAfterSeenEnabled = false;
+    let dummyUsersEnabled = false;
     let unsubscribeMessages = null;
     let unsubscribeUsers = null;
     let activeMode = "global";
     let activeDmPartner = null;
-    let usersMap = new Map();
+    let realUsersMap = new Map();
     let closeFriendUids = new Set();
     let scheduledVanishTimers = new Map();
+    let selectedMsg = null;
+    let editingMsgId = null;
 
     function getFavStorageKey(uid) {
       return `chatzone_close_friends_${uid}`;
@@ -778,6 +866,22 @@
 
     function getVanishSettingKey(uid) {
       return `chatzone_delete_after_seen_${uid}`;
+    }
+
+    function getDummySettingKey(uid) {
+      return `chatzone_dummy_users_${uid}`;
+    }
+
+    function getCombinedUsersMap() {
+      const merged = new Map(realUsersMap);
+      if (dummyUsersEnabled) {
+        DUMMY_USERS.forEach((d) => {
+          if (!merged.has(d.uid)) {
+            merged.set(d.uid, d);
+          }
+        });
+      }
+      return merged;
     }
 
     function loadCloseFriends(uid) {
@@ -812,14 +916,44 @@
       }
     }
 
+    function renderDummySettingUI() {
+      if (dummyUsersEnabled) {
+        toggleDummyUsersBtn.textContent = "हटाएँ";
+        toggleDummyUsersBtn.classList.add("is-on");
+        toggleDummyUsersBtn.classList.remove("secondary");
+      } else {
+        toggleDummyUsersBtn.textContent = "जोड़ें";
+        toggleDummyUsersBtn.classList.remove("is-on");
+        toggleDummyUsersBtn.classList.add("secondary");
+      }
+    }
+
     function loadUserSettings(uid) {
       deleteAfterSeenEnabled = false;
+      dummyUsersEnabled = false;
       if (uid) {
         try {
           deleteAfterSeenEnabled = localStorage.getItem(getVanishSettingKey(uid)) === "1";
+          dummyUsersEnabled = localStorage.getItem(getDummySettingKey(uid)) === "1";
         } catch (_) {}
       }
       renderAutoDeleteSettingUI();
+      renderDummySettingUI();
+    }
+
+    function toggleDummyUsers() {
+      if (!currentUser) return;
+      dummyUsersEnabled = !dummyUsersEnabled;
+      renderDummySettingUI();
+      try {
+        localStorage.setItem(getDummySettingKey(currentUser.uid), dummyUsersEnabled ? "1" : "0");
+      } catch (_) {}
+      renderCloseFriendsAndList();
+      showChatStatus(
+        dummyUsersEnabled
+          ? "7 Dummy Test Users जोड़ दिए गए हैं।"
+          : "Dummy Test Users हटा दिए गए हैं।"
+      );
     }
 
     async function toggleDeleteAfterSeen() {
@@ -841,6 +975,105 @@
             : "Seen होते ही मैसेज Delete होने का मोड बंद कर दिया गया।"
         );
       } catch (_) {}
+    }
+
+    function setAvatarContent(el, name, photoUrl) {
+      el.innerHTML = "";
+      if (photoUrl) {
+        const img = document.createElement("img");
+        img.src = photoUrl;
+        img.alt = name || "Profile";
+        el.appendChild(img);
+      } else {
+        el.textContent = getInitial(name);
+      }
+    }
+
+    function compressImageToDataUrl(file, maxSize = 200) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("फ़ाइल पढ़ी नहीं जा सकी।"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("फ़ोटो लोड नहीं हो सकी।"));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoSelected(file) {
+      if (!file || !currentUser) return;
+      choosePhotoBtn.disabled = true;
+      showChatStatus("Profile Photo तैयार हो रही है...");
+      try {
+        const compressedDataUrl = await compressImageToDataUrl(file, 200);
+        currentPhotoUrl = compressedDataUrl;
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            photoUrl: currentPhotoUrl,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        refreshUserHeader();
+        renderCloseFriendsAndList();
+        showChatStatus("Profile Photo सेव हो गई!");
+      } catch (err) {
+        showChatStatus(err?.message || "Photo सेव करने में समस्या आई।", true);
+      } finally {
+        choosePhotoBtn.disabled = false;
+        photoFileInput.value = "";
+      }
+    }
+
+    async function handleRemovePhoto() {
+      if (!currentUser) return;
+      removePhotoBtn.disabled = true;
+      try {
+        currentPhotoUrl = "";
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            photoUrl: "",
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        refreshUserHeader();
+        renderCloseFriendsAndList();
+        showChatStatus("Profile Photo हटा दी गई।");
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        removePhotoBtn.disabled = false;
+      }
+    }
+
+    function clearSelection() {
+      selectedMsg = null;
+      editingMsgId = null;
+      sendBtn.textContent = "भेजें";
+      msgActionBar.classList.add("hidden");
+      document.querySelectorAll(".msg-item.selected").forEach((el) => el.classList.remove("selected"));
+    }
+
+    function selectMessageForAction(docId, data, itemEl) {
+      if (!currentUser || data.senderUid !== currentUser.uid) return;
+      clearSelection();
+      selectedMsg = { id: docId, data };
+      itemEl.classList.add("selected");
+      const shortText = (data.text || "").slice(0, 26);
+      selectedMsgPreview.textContent = shortText ? `"${shortText}"` : "मैसेज चुना गया";
+      msgActionBar.classList.remove("hidden");
     }
 
     function clearScheduledVanishTimers() {
@@ -884,17 +1117,18 @@
       } catch (_) {}
     }
 
-    async function deleteOwnMessage(colRef, docId) {
+    async function deleteMessageById(docId) {
       if (!currentUser || !docId) return;
       try {
-        await colRef.doc(docId).delete();
+        await getMessagesCollectionRef().doc(docId).delete();
+        clearSelection();
       } catch (err) {
         showChatStatus(friendlyError(err), true);
       }
     }
 
     function updateHeaderFavButton() {
-      if (activeMode === "dm" && activeDmPartner?.uid) {
+      if (activeMode === "dm" && activeDmPartner?.uid && !activeDmPartner?.isDummy) {
         headerFavBtn.classList.remove("hidden");
         const isFav = closeFriendUids.has(activeDmPartner.uid);
         headerFavBtn.textContent = isFav ? "★" : "☆";
@@ -948,7 +1182,7 @@
       if (!currentUser) return;
       const name = getUserDisplayLabel(currentUser);
       const handle = currentHandle || getDefaultHandle(currentUser);
-      profileAvatar.textContent = getInitial(name);
+      setAvatarContent(profileAvatar, name, currentPhotoUrl);
       currentUserName.textContent = name;
       currentUserHandle.textContent = "@" + handle;
       currentUserEmail.textContent = currentUser.email || "";
@@ -967,6 +1201,7 @@
     }
 
     function showChatsListScreen() {
+      clearSelection();
       chatsListTab.classList.remove("hidden");
       activeChatScreen.classList.add("hidden");
       profileTab.classList.add("hidden");
@@ -975,6 +1210,7 @@
     }
 
     function showProfileScreen() {
+      clearSelection();
       chatsListTab.classList.add("hidden");
       activeChatScreen.classList.add("hidden");
       profileTab.classList.remove("hidden");
@@ -1034,6 +1270,7 @@
         const snap = await docRef.get();
         const existing = snap.exists ? snap.data() : {};
         currentHandle = cleanHandle(existing?.handle) || fallbackHandle;
+        currentPhotoUrl = existing?.photoUrl || "";
         if (typeof existing?.deleteAfterSeen === "boolean") {
           deleteAfterSeenEnabled = existing.deleteAfterSeen;
           try {
@@ -1048,6 +1285,7 @@
             email: (user.email || "").toLowerCase(),
             name: getUserDisplayLabel(user),
             handle: currentHandle,
+            photoUrl: currentPhotoUrl,
             deleteAfterSeen: deleteAfterSeenEnabled,
             updatedAt: serverTimestamp()
           },
@@ -1065,9 +1303,10 @@
       if (!currentUser) return;
 
       const query = (chatSearchInput.value || "").trim().toLowerCase().replace(/^@+/, "");
+      const mergedMap = getCombinedUsersMap();
 
       const allOthers = [];
-      usersMap.forEach((u) => {
+      mergedMap.forEach((u) => {
         if (u.uid !== currentUser.uid) allOthers.push(u);
       });
 
@@ -1091,7 +1330,7 @@
 
           const inner = document.createElement("div");
           inner.className = "cf-avatar-inner";
-          inner.textContent = getInitial(name);
+          setAvatarContent(inner, name, u.photoUrl || "");
 
           const nm = document.createElement("div");
           nm.className = "cf-name";
@@ -1119,7 +1358,7 @@
       if (!filtered.length) {
         usersChatList.innerHTML = query
           ? '<div class="empty-msg">इस नाम या @ID से कोई नहीं मिला।</div>'
-          : '<div class="empty-msg">अभी कोई दूसरा यूज़र नहीं दिखा है।</div>';
+          : '<div class="empty-msg">अभी कोई दूसरा यूज़र नहीं दिखा है। Profile में Dummy Users जोड़कर टेस्ट करें।</div>';
         return;
       }
 
@@ -1133,7 +1372,7 @@
 
         const av = document.createElement("div");
         av.className = "avatar";
-        av.textContent = getInitial(name);
+        setAvatarContent(av, name, u.photoUrl || "");
 
         const info = document.createElement("div");
         info.className = "chat-row-info";
@@ -1141,6 +1380,12 @@
         const nm = document.createElement("div");
         nm.className = "chat-row-name";
         nm.textContent = name;
+        if (u.isDummy) {
+          const dTag = document.createElement("span");
+          dTag.className = "dummy-tag";
+          dTag.textContent = "Demo";
+          nm.appendChild(dTag);
+        }
 
         const sb = document.createElement("div");
         sb.className = "chat-row-sub";
@@ -1174,10 +1419,16 @@
         unsubscribeUsers = null;
       }
       unsubscribeUsers = db.collection("users").onSnapshot((snapshot) => {
-        usersMap.clear();
+        realUsersMap.clear();
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
-          if (data?.uid) usersMap.set(data.uid, data);
+          if (data?.uid) {
+            realUsersMap.set(data.uid, data);
+            if (currentUser && data.uid === currentUser.uid) {
+              currentPhotoUrl = data.photoUrl || "";
+              refreshUserHeader();
+            }
+          }
         });
         renderCloseFriendsAndList();
       });
@@ -1189,6 +1440,7 @@
         unsubscribeMessages = null;
       }
       clearScheduledVanishTimers();
+      clearSelection();
 
       const colRef = getMessagesCollectionRef();
       const q = colRef.orderBy("createdAt", "asc");
@@ -1217,9 +1469,45 @@
 
             const item = document.createElement("div");
             item.className = "msg-item" + (isMine ? " mine" : "");
+            if (selectedMsg && selectedMsg.id === docSnap.id) {
+              item.classList.add("selected");
+            }
 
-            const topRow = document.createElement("div");
-            topRow.className = "msg-top-row";
+            if (isMine) {
+              let holdTimer = null;
+              let holdTriggered = false;
+
+              const startHold = () => {
+                holdTriggered = false;
+                holdTimer = setTimeout(() => {
+                  holdTriggered = true;
+                  selectMessageForAction(docSnap.id, data, item);
+                }, 420);
+              };
+
+              const cancelHold = () => {
+                if (holdTimer) {
+                  clearTimeout(holdTimer);
+                  holdTimer = null;
+                }
+              };
+
+              item.addEventListener("touchstart", startHold, { passive: true });
+              item.addEventListener("touchend", cancelHold);
+              item.addEventListener("touchcancel", cancelHold);
+              item.addEventListener("mousedown", startHold);
+              item.addEventListener("mouseup", cancelHold);
+              item.addEventListener("mouseleave", cancelHold);
+              item.addEventListener("contextmenu", (ev) => {
+                ev.preventDefault();
+                selectMessageForAction(docSnap.id, data, item);
+              });
+              item.addEventListener("click", () => {
+                if (!holdTriggered) {
+                  selectMessageForAction(docSnap.id, data, item);
+                }
+              });
+            }
 
             const sender = document.createElement("div");
             sender.className = "msg-sender";
@@ -1227,22 +1515,19 @@
               ? `${data.senderName || data.senderEmail || "User"} (@${data.senderHandle})`
               : (data.senderName || data.senderEmail || "User");
             sender.textContent = isMine ? "आप" : senderLabel;
-            topRow.appendChild(sender);
-
-            if (isMine) {
-              const delBtn = document.createElement("button");
-              delBtn.type = "button";
-              delBtn.className = "msg-del-btn";
-              delBtn.textContent = "Delete";
-              delBtn.addEventListener("click", () => deleteOwnMessage(colRef, docSnap.id));
-              topRow.appendChild(delBtn);
-            }
 
             const text = document.createElement("div");
             text.textContent = data.text || "";
 
             const footer = document.createElement("div");
             footer.className = "msg-footer";
+
+            if (data.edited) {
+              const edTag = document.createElement("span");
+              edTag.className = "msg-edited-tag";
+              edTag.textContent = "edited";
+              footer.appendChild(edTag);
+            }
 
             if (data.deleteAfterSeen) {
               const vanishTag = document.createElement("span");
@@ -1256,7 +1541,7 @@
             time.textContent = formatTime(data.createdAt);
             footer.appendChild(time);
 
-            item.appendChild(topRow);
+            item.appendChild(sender);
             item.appendChild(text);
             item.appendChild(footer);
             messagesBox.appendChild(item);
@@ -1281,9 +1566,9 @@
       setNavActive(navGlobalBtn);
       updateHeaderFavButton();
 
-      chatHeaderAvatar.textContent = "G";
+      setAvatarContent(chatHeaderAvatar, "G", "");
       roomTitle.textContent = "ChatZone Global Room";
-      roomSubtext.textContent = "सभी जुड़े हुए सदस्यों के साथ लाइव चैट";
+      roomSubtext.textContent = "मैसेज को दबाए रखें (Edit / Delete)";
       showChatStatus("");
       startListeningMessages();
     }
@@ -1305,7 +1590,7 @@
       updateHeaderFavButton();
 
       const name = partnerObj.name || (partnerObj.email ? partnerObj.email.split("@")[0] : "User");
-      chatHeaderAvatar.textContent = getInitial(name);
+      setAvatarContent(chatHeaderAvatar, name, partnerObj.photoUrl || "");
       roomTitle.textContent = name;
       roomSubtext.textContent = partnerObj.handle ? `@${partnerObj.handle}` : (partnerObj.email || "1-on-1 DM");
       showChatStatus("");
@@ -1314,6 +1599,32 @@
 
     chatSearchInput.addEventListener("input", renderCloseFriendsAndList);
     autoDeleteToggleBtn.addEventListener("click", toggleDeleteAfterSeen);
+    toggleDummyUsersBtn.addEventListener("click", toggleDummyUsers);
+
+    choosePhotoBtn.addEventListener("click", () => photoFileInput.click());
+    photoFileInput.addEventListener("change", (ev) => {
+      const f = ev.target?.files?.[0];
+      if (f) handlePhotoSelected(f);
+    });
+    removePhotoBtn.addEventListener("click", handleRemovePhoto);
+
+    editSelectedMsgBtn.addEventListener("click", () => {
+      if (!selectedMsg) return;
+      editingMsgId = selectedMsg.id;
+      messageInput.value = selectedMsg.data.text || "";
+      sendBtn.textContent = "सेव";
+      messageInput.focus();
+    });
+
+    deleteSelectedMsgBtn.addEventListener("click", async () => {
+      if (!selectedMsg) return;
+      await deleteMessageById(selectedMsg.id);
+    });
+
+    cancelSelectionBtn.addEventListener("click", () => {
+      messageInput.value = "";
+      clearSelection();
+    });
 
     openNewChatBtn.addEventListener("click", () => {
       newChatDrawer.classList.remove("hidden");
@@ -1344,9 +1655,10 @@
       }
 
       const normalizedHandle = cleanHandle(rawQuery);
+      const mergedMap = getCombinedUsersMap();
       let found = null;
 
-      usersMap.forEach((u) => {
+      mergedMap.forEach((u) => {
         const uEmail = (u.email || "").toLowerCase();
         const uHandle = cleanHandle(u.handle);
         if (uEmail === rawQuery || (normalizedHandle && uHandle === normalizedHandle)) {
@@ -1378,6 +1690,7 @@
           {
             name: newName,
             handle: currentHandle || getDefaultHandle(currentUser),
+            photoUrl: currentPhotoUrl || "",
             updatedAt: serverTimestamp()
           },
           { merge: true }
@@ -1423,6 +1736,7 @@
             email: (currentUser.email || "").toLowerCase(),
             name: getUserDisplayLabel(currentUser),
             handle: currentHandle,
+            photoUrl: currentPhotoUrl || "",
             updatedAt: serverTimestamp()
           },
           { merge: true }
@@ -1481,6 +1795,7 @@
       logoutBtn.disabled = true;
       try {
         clearScheduledVanishTimers();
+        clearSelection();
         if (unsubscribeMessages) {
           unsubscribeMessages();
           unsubscribeMessages = null;
@@ -1491,6 +1806,7 @@
         }
         activeDmPartner = null;
         currentHandle = "";
+        currentPhotoUrl = "";
         await auth.signOut();
         emailInput.value = "";
         passwordInput.value = "";
@@ -1510,6 +1826,26 @@
       e.preventDefault();
       const text = messageInput.value.trim();
       if (!text || !currentUser) return;
+
+      if (editingMsgId) {
+        sendBtn.disabled = true;
+        showChatStatus("");
+        try {
+          await getMessagesCollectionRef().doc(editingMsgId).update({
+            text,
+            edited: true,
+            editedAt: serverTimestamp()
+          });
+          messageInput.value = "";
+          clearSelection();
+          messageInput.focus();
+        } catch (err) {
+          showChatStatus(friendlyError(err), true);
+        } finally {
+          sendBtn.disabled = false;
+        }
+        return;
+      }
 
       if (activeMode === "dm" && !activeDmPartner) {
         showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र को चुनें।", true);
@@ -1558,6 +1894,7 @@
         showChatsListScreen();
       } else {
         clearScheduledVanishTimers();
+        clearSelection();
         if (unsubscribeMessages) {
           unsubscribeMessages();
           unsubscribeMessages = null;
@@ -1567,7 +1904,9 @@
           unsubscribeUsers = null;
         }
         closeFriendUids = new Set();
+        currentPhotoUrl = "";
         deleteAfterSeenEnabled = false;
+        dummyUsersEnabled = false;
         mainAppView.classList.add("hidden");
         bottomNav.classList.add("hidden");
         authSection.classList.remove("hidden");
