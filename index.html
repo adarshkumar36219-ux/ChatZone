@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatZone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101322;color:white;font-family:Arial;padding:22px}
+.app{max-width:430px;margin:auto}
+header{display:flex;justify-content:space-between;padding:20px 0}
+.logo{font-size:28px;font-weight:bold;color:#a78bfa}
+h2{margin:25px 0 18px}
+input{width:100%;padding:16px;border:1px solid #343950;border-radius:14px;background:#1b2033;color:white;font-size:15px;margin-bottom:20px}
+.chat{display:flex;align-items:center;gap:13px;padding:18px 8px;border-bottom:1px solid #292d43}
+.avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#06b6d4);display:grid;place-items:center;font-size:21px}
+.details{flex:1}
+.details p{color:#a5acc0;font-size:13px;margin-top:6px}
+.online{color:#34d399;font-size:12px}
+nav{display:flex;justify-content:space-around;margin-top:30px;padding:18px;background:#20253a;border-radius:16px;color:#a78bfa}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo">ChatZone.</div>
+<div>👤</div>
+</header>
+<h2>Messages 💬</h2>
+<input id="search" placeholder="🔍 Search conversations..." oninput="searchChats()">
+<div id="chatList">
+<div class="chat">
+<div class="avatar">A</div>
+<div class="details"><b>Alex Morgan</b><p>Hey! How are you?</p></div>
+<span class="online">Online</span>
+</div>
+<div class="chat">
+<div class="avatar">S</div>
+<div class="details"><b>Sarah Wilson</b><p>See you tomorrow!</p></div>
+</div>
+<div class="chat">
+<div class="avatar">J</div>
+<div class="details"><b>James Smith</b><p>That's amazing!</p></div>
+</div>
+</div>
+<nav>🏠 Home　💬 Chats　👥 Groups　👤 Profile</nav>
+</div>
+<script>
+function searchChats(){
+const q=document.getElementById("search").value.toLowerCase();
+document.querySelectorAll(".chat").forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(q)?"flex":"none";
+});
+}
+</script>
+</body>
+</html>
