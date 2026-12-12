@@ -716,4 +716,863 @@
     const activeChatScreen = document.getElementById("activeChatScreen");
     const profileTab = document.getElementById("profileTab");
 
-    const navChatsBtn = document.g
+    const navChatsBtn = document.getElementById("navChatsBtn");
+    const navGlobalBtn = document.getElementById("navGlobalBtn");
+    const navProfileBtn = document.getElementById("navProfileBtn");
+    const backToChatsBtn = document.getElementById("backToChatsBtn");
+
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const registerBtn = document.getElementById("registerBtn");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    const profileAvatar = document.getElementById("profileAvatar");
+    const currentUserName = document.getElementById("currentUserName");
+    const currentUserHandle = document.getElementById("currentUserHandle");
+    const currentUserEmail = document.getElementById("currentUserEmail");
+    const displayNameInput = document.getElementById("displayNameInput");
+    const saveNameBtn = document.getElementById("saveNameBtn");
+    const usernameInput = document.getElementById("usernameInput");
+    const saveIdBtn = document.getElementById("saveIdBtn");
+    const autoDeleteToggleBtn = document.getElementById("autoDeleteToggleBtn");
+
+    const chatSearchInput = document.getElementById("chatSearchInput");
+    const openNewChatBtn = document.getElementById("openNewChatBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const newChatDrawer = document.getElementById("newChatDrawer");
+    const targetSearchInput = document.getElementById("targetSearchInput");
+    const startDmBtn = document.getElementById("startDmBtn");
+
+    const favCountPill = document.getElementById("favCountPill");
+    const cfEmptyHint = document.getElementById("cfEmptyHint");
+    const closeFriendsStrip = document.getElementById("closeFriendsStrip");
+    const usersCountPill = document.getElementById("usersCountPill");
+    const usersChatList = document.getElementById("usersChatList");
+
+    const chatHeaderAvatar = document.getElementById("chatHeaderAvatar");
+    const roomTitle = document.getElementById("roomTitle");
+    const roomSubtext = document.getElementById("roomSubtext");
+    const headerFavBtn = document.getElementById("headerFavBtn");
+    const messagesBox = document.getElementById("messagesBox");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chatStatus = document.getElementById("chatStatus");
+
+    let currentUser = null;
+    let currentHandle = "";
+    let deleteAfterSeenEnabled = false;
+    let unsubscribeMessages = null;
+    let unsubscribeUsers = null;
+    let activeMode = "global";
+    let activeDmPartner = null;
+    let usersMap = new Map();
+    let closeFriendUids = new Set();
+    let scheduledVanishTimers = new Map();
+
+    function getFavStorageKey(uid) {
+      return `chatzone_close_friends_${uid}`;
+    }
+
+    function getVanishSettingKey(uid) {
+      return `chatzone_delete_after_seen_${uid}`;
+    }
+
+    function loadCloseFriends(uid) {
+      closeFriendUids = new Set();
+      if (!uid) return;
+      try {
+        const raw = localStorage.getItem(getFavStorageKey(uid));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((id) => closeFriendUids.add(id));
+        }
+      } catch (_) {}
+    }
+
+    function saveCloseFriends() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(getFavStorageKey(currentUser.uid), JSON.stringify(Array.from(closeFriendUids)));
+      } catch (_) {}
+    }
+
+    function renderAutoDeleteSettingUI() {
+      if (deleteAfterSeenEnabled) {
+        autoDeleteToggleBtn.textContent = "ON";
+        autoDeleteToggleBtn.classList.add("is-on");
+        autoDeleteToggleBtn.classList.remove("secondary");
+      } else {
+        autoDeleteToggleBtn.textContent = "OFF";
+        autoDeleteToggleBtn.classList.remove("is-on");
+        autoDeleteToggleBtn.classList.add("secondary");
+      }
+    }
+
+    function loadUserSettings(uid) {
+      deleteAfterSeenEnabled = false;
+      if (uid) {
+        try {
+          deleteAfterSeenEnabled = localStorage.getItem(getVanishSettingKey(uid)) === "1";
+        } catch (_) {}
+      }
+      renderAutoDeleteSettingUI();
+    }
+
+    async function toggleDeleteAfterSeen() {
+      if (!currentUser) return;
+      deleteAfterSeenEnabled = !deleteAfterSeenEnabled;
+      renderAutoDeleteSettingUI();
+      try {
+        localStorage.setItem(getVanishSettingKey(currentUser.uid), deleteAfterSeenEnabled ? "1" : "0");
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            deleteAfterSeen: deleteAfterSeenEnabled,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        showChatStatus(
+          deleteAfterSeenEnabled
+            ? "Seen होते ही मैसेज Delete होने का मोड चालू हो गया।"
+            : "Seen होते ही मैसेज Delete होने का मोड बंद कर दिया गया।"
+        );
+      } catch (_) {}
+    }
+
+    function clearScheduledVanishTimers() {
+      scheduledVanishTimers.forEach((timerId) => clearTimeout(timerId));
+      scheduledVanishTimers.clear();
+    }
+
+    function scheduleVanishIfSeenByRecipient(colRef, docSnap, data) {
+      if (!data?.deleteAfterSeen || !currentUser) return;
+      const recipientUid = data.recipientUid;
+      if (!recipientUid) return;
+
+      const seenBy = Array.isArray(data.seenBy) ? data.seenBy : [];
+      const seenByRecipient = seenBy.includes(recipientUid);
+      if (!seenByRecipient) return;
+
+      const docKey = `${colRef.path}/${docSnap.id}`;
+      if (scheduledVanishTimers.has(docKey)) return;
+
+      const timerId = setTimeout(async () => {
+        scheduledVanishTimers.delete(docKey);
+        try {
+          await colRef.doc(docSnap.id).delete();
+        } catch (_) {}
+      }, 4500);
+
+      scheduledVanishTimers.set(docKey, timerId);
+    }
+
+    async function markMessageAsSeen(colRef, docSnap, data) {
+      if (!currentUser) return;
+      if (data.senderUid === currentUser.uid) return;
+      const seenBy = Array.isArray(data.seenBy) ? data.seenBy : [];
+      if (seenBy.includes(currentUser.uid)) return;
+
+      try {
+        await colRef.doc(docSnap.id).update({
+          seenBy: firebase.firestore.FieldValue.arrayUnion(currentUser.uid),
+          seenAt: serverTimestamp()
+        });
+      } catch (_) {}
+    }
+
+    async function deleteOwnMessage(colRef, docId) {
+      if (!currentUser || !docId) return;
+      try {
+        await colRef.doc(docId).delete();
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      }
+    }
+
+    function updateHeaderFavButton() {
+      if (activeMode === "dm" && activeDmPartner?.uid) {
+        headerFavBtn.classList.remove("hidden");
+        const isFav = closeFriendUids.has(activeDmPartner.uid);
+        headerFavBtn.textContent = isFav ? "★" : "☆";
+        headerFavBtn.classList.toggle("is-fav", isFav);
+      } else {
+        headerFavBtn.classList.add("hidden");
+      }
+    }
+
+    function toggleCloseFriend(targetUid, event) {
+      if (event) event.stopPropagation();
+      if (!targetUid || !currentUser || targetUid === currentUser.uid) return;
+
+      if (closeFriendUids.has(targetUid)) {
+        closeFriendUids.delete(targetUid);
+      } else {
+        closeFriendUids.add(targetUid);
+      }
+      saveCloseFriends();
+      renderCloseFriendsAndList();
+      updateHeaderFavButton();
+    }
+
+    function getInitial(label) {
+      const clean = (label || "U").trim();
+      return clean ? clean.charAt(0).toUpperCase() : "U";
+    }
+
+    function cleanHandle(raw) {
+      return (raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9_]/g, "");
+    }
+
+    function getDefaultHandle(user) {
+      if (!user || !user.email) return "user";
+      const base = cleanHandle(user.email.split("@")[0]);
+      return base || ("user_" + user.uid.slice(0, 5).toLowerCase());
+    }
+
+    function getUserDisplayLabel(user) {
+      if (!user) return "यूज़र";
+      if (user.displayName && user.displayName.trim()) return user.displayName.trim();
+      if (user.email) return user.email.split("@")[0];
+      return "यूज़र";
+    }
+
+    function refreshUserHeader() {
+      if (!currentUser) return;
+      const name = getUserDisplayLabel(currentUser);
+      const handle = currentHandle || getDefaultHandle(currentUser);
+      profileAvatar.textContent = getInitial(name);
+      currentUserName.textContent = name;
+      currentUserHandle.textContent = "@" + handle;
+      currentUserEmail.textContent = currentUser.email || "";
+
+      if (!displayNameInput.value && currentUser.displayName) {
+        displayNameInput.value = currentUser.displayName;
+      }
+      if (!usernameInput.value) {
+        usernameInput.value = handle;
+      }
+    }
+
+    function setNavActive(btn) {
+      [navChatsBtn, navGlobalBtn, navProfileBtn].forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function showChatsListScreen() {
+      chatsListTab.classList.remove("hidden");
+      activeChatScreen.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      setNavActive(navChatsBtn);
+      showChatStatus("");
+    }
+
+    function showProfileScreen() {
+      chatsListTab.classList.add("hidden");
+      activeChatScreen.classList.add("hidden");
+      profileTab.classList.remove("hidden");
+      setNavActive(navProfileBtn);
+      showChatStatus("");
+    }
+
+    function showStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.style.color = isError ? "#FCA5A5" : "#86EFAC";
+    }
+
+    function showChatStatus(msg, isError = false) {
+      chatStatus.textContent = msg;
+      chatStatus.style.color = isError ? "#FCA5A5" : "#86EFAC";
+    }
+
+    function friendlyError(err) {
+      const code = err?.code || "";
+      if (code === "auth/email-already-in-use") return "यह Email पहले से रजिस्टर्ड है। लॉगिन करके देखें।";
+      if (code === "auth/invalid-email") return "कृपया सही Email पता लिखें।";
+      if (code === "auth/weak-password") return "Password कम से कम 6 अक्षरों का होना चाहिए।";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Email या Password गलत है।";
+      }
+      if (code === "permission-denied") {
+        return "Firestore अनुमति नहीं मिली। कृपया Rules जांचें।";
+      }
+      return "कुछ गड़बड़ी हुई: " + (err?.message || "दोबारा कोशिश करें");
+    }
+
+    function formatTime(ts) {
+      if (!ts || !ts.toDate) return "अभी";
+      return ts.toDate().toLocaleTimeString("hi-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function getDmChatId(uidA, uidB) {
+      return [uidA, uidB].sort().join("_");
+    }
+
+    function getMessagesCollectionRef() {
+      if (activeMode === "dm" && currentUser && activeDmPartner?.uid) {
+        const chatId = getDmChatId(currentUser.uid, activeDmPartner.uid);
+        return db.collection("chats").doc(chatId).collection("messages");
+      }
+      return db.collection("messages");
+    }
+
+    async function loadOrInitUserProfile(user) {
+      if (!user) return;
+      const fallbackHandle = getDefaultHandle(user);
+      try {
+        const docRef = db.collection("users").doc(user.uid);
+        const snap = await docRef.get();
+        const existing = snap.exists ? snap.data() : {};
+        currentHandle = cleanHandle(existing?.handle) || fallbackHandle;
+        if (typeof existing?.deleteAfterSeen === "boolean") {
+          deleteAfterSeenEnabled = existing.deleteAfterSeen;
+          try {
+            localStorage.setItem(getVanishSettingKey(user.uid), deleteAfterSeenEnabled ? "1" : "0");
+          } catch (_) {}
+          renderAutoDeleteSettingUI();
+        }
+
+        await docRef.set(
+          {
+            uid: user.uid,
+            email: (user.email || "").toLowerCase(),
+            name: getUserDisplayLabel(user),
+            handle: currentHandle,
+            deleteAfterSeen: deleteAfterSeenEnabled,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+      } catch (_) {
+        currentHandle = fallbackHandle;
+      }
+      refreshUserHeader();
+    }
+
+    function renderCloseFriendsAndList() {
+      closeFriendsStrip.innerHTML = "";
+      usersChatList.innerHTML = "";
+      if (!currentUser) return;
+
+      const query = (chatSearchInput.value || "").trim().toLowerCase().replace(/^@+/, "");
+
+      const allOthers = [];
+      usersMap.forEach((u) => {
+        if (u.uid !== currentUser.uid) allOthers.push(u);
+      });
+
+      const favUsers = allOthers.filter((u) => closeFriendUids.has(u.uid));
+      favCountPill.textContent = `${favUsers.length} खास`;
+
+      if (!favUsers.length) {
+        closeFriendsStrip.classList.add("hidden");
+        cfEmptyHint.classList.remove("hidden");
+      } else {
+        cfEmptyHint.classList.add("hidden");
+        closeFriendsStrip.classList.remove("hidden");
+
+        favUsers.forEach((u) => {
+          const name = u.name || (u.email ? u.email.split("@")[0] : "User");
+          const item = document.createElement("div");
+          item.className = "cf-item";
+
+          const ring = document.createElement("div");
+          ring.className = "cf-avatar-ring";
+
+          const inner = document.createElement("div");
+          inner.className = "cf-avatar-inner";
+          inner.textContent = getInitial(name);
+
+          const nm = document.createElement("div");
+          nm.className = "cf-name";
+          nm.textContent = name;
+
+          ring.appendChild(inner);
+          item.appendChild(ring);
+          item.appendChild(nm);
+
+          item.addEventListener("click", () => openPrivateChatWithUser(u));
+          closeFriendsStrip.appendChild(item);
+        });
+      }
+
+      const filtered = allOthers.filter((u) => {
+        if (!query) return true;
+        const name = (u.name || "").toLowerCase();
+        const handle = cleanHandle(u.handle);
+        const email = (u.email || "").toLowerCase();
+        return name.includes(query) || handle.includes(query) || email.includes(query);
+      });
+
+      usersCountPill.textContent = `${filtered.length} लोग`;
+
+      if (!filtered.length) {
+        usersChatList.innerHTML = query
+          ? '<div class="empty-msg">इस नाम या @ID से कोई नहीं मिला।</div>'
+          : '<div class="empty-msg">अभी कोई दूसरा यूज़र नहीं दिखा है।</div>';
+        return;
+      }
+
+      filtered.forEach((u) => {
+        const name = u.name || (u.email ? u.email.split("@")[0] : "User");
+        const handleText = u.handle ? `@${u.handle}` : (u.email || "");
+        const isFav = closeFriendUids.has(u.uid);
+
+        const row = document.createElement("div");
+        row.className = "chat-row";
+
+        const av = document.createElement("div");
+        av.className = "avatar";
+        av.textContent = getInitial(name);
+
+        const info = document.createElement("div");
+        info.className = "chat-row-info";
+
+        const nm = document.createElement("div");
+        nm.className = "chat-row-name";
+        nm.textContent = name;
+
+        const sb = document.createElement("div");
+        sb.className = "chat-row-sub";
+        sb.textContent = handleText;
+
+        info.appendChild(nm);
+        info.appendChild(sb);
+
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        favBtn.className = "fav-btn" + (isFav ? " is-fav" : "");
+        favBtn.textContent = isFav ? "★" : "☆";
+        favBtn.title = isFav ? "Favourite / Close Friend से हटाएँ" : "Favourite / Close Friend में जोड़ें";
+        favBtn.addEventListener("click", (ev) => toggleCloseFriend(u.uid, ev));
+
+        row.appendChild(av);
+        row.appendChild(info);
+        row.appendChild(favBtn);
+
+        row.addEventListener("click", () => {
+          openPrivateChatWithUser(u);
+        });
+
+        usersChatList.appendChild(row);
+      });
+    }
+
+    function startListeningUsers() {
+      if (unsubscribeUsers) {
+        unsubscribeUsers();
+        unsubscribeUsers = null;
+      }
+      unsubscribeUsers = db.collection("users").onSnapshot((snapshot) => {
+        usersMap.clear();
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data?.uid) usersMap.set(data.uid, data);
+        });
+        renderCloseFriendsAndList();
+      });
+    }
+
+    function startListeningMessages() {
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+      clearScheduledVanishTimers();
+
+      const colRef = getMessagesCollectionRef();
+      const q = colRef.orderBy("createdAt", "asc");
+
+      unsubscribeMessages = q.onSnapshot(
+        (snapshot) => {
+          messagesBox.innerHTML = "";
+          if (snapshot.empty) {
+            messagesBox.innerHTML =
+              activeMode === "dm"
+                ? '<div class="empty-msg">इस प्राइवेट चैट में अभी कोई मैसेज नहीं है।</div>'
+                : '<div class="empty-msg">अभी कोई मैसेज नहीं है। पहला मैसेज भेजकर शुरुआत करें!</div>';
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const isMine = currentUser && data.senderUid === currentUser.uid;
+
+            if (!isMine && !activeChatScreen.classList.contains("hidden")) {
+              markMessageAsSeen(colRef, docSnap, data);
+            }
+            if (isMine) {
+              scheduleVanishIfSeenByRecipient(colRef, docSnap, data);
+            }
+
+            const item = document.createElement("div");
+            item.className = "msg-item" + (isMine ? " mine" : "");
+
+            const topRow = document.createElement("div");
+            topRow.className = "msg-top-row";
+
+            const sender = document.createElement("div");
+            sender.className = "msg-sender";
+            const senderLabel = data.senderHandle
+              ? `${data.senderName || data.senderEmail || "User"} (@${data.senderHandle})`
+              : (data.senderName || data.senderEmail || "User");
+            sender.textContent = isMine ? "आप" : senderLabel;
+            topRow.appendChild(sender);
+
+            if (isMine) {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "msg-del-btn";
+              delBtn.textContent = "Delete";
+              delBtn.addEventListener("click", () => deleteOwnMessage(colRef, docSnap.id));
+              topRow.appendChild(delBtn);
+            }
+
+            const text = document.createElement("div");
+            text.textContent = data.text || "";
+
+            const footer = document.createElement("div");
+            footer.className = "msg-footer";
+
+            if (data.deleteAfterSeen) {
+              const vanishTag = document.createElement("span");
+              vanishTag.className = "msg-vanish-tag";
+              vanishTag.textContent = "Auto-Del";
+              footer.appendChild(vanishTag);
+            }
+
+            const time = document.createElement("span");
+            time.className = "msg-time";
+            time.textContent = formatTime(data.createdAt);
+            footer.appendChild(time);
+
+            item.appendChild(topRow);
+            item.appendChild(text);
+            item.appendChild(footer);
+            messagesBox.appendChild(item);
+          });
+
+          messagesBox.scrollTop = messagesBox.scrollHeight;
+        },
+        (err) => {
+          messagesBox.innerHTML = '<div class="empty-msg">मैसेज लोड करने में समस्या आई।</div>';
+          showChatStatus(friendlyError(err), true);
+        }
+      );
+    }
+
+    function openGlobalRoomScreen() {
+      activeMode = "global";
+      activeDmPartner = null;
+      chatsListTab.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      activeChatScreen.classList.remove("hidden");
+      backToChatsBtn.classList.add("hidden");
+      setNavActive(navGlobalBtn);
+      updateHeaderFavButton();
+
+      chatHeaderAvatar.textContent = "G";
+      roomTitle.textContent = "ChatZone Global Room";
+      roomSubtext.textContent = "सभी जुड़े हुए सदस्यों के साथ लाइव चैट";
+      showChatStatus("");
+      startListeningMessages();
+    }
+
+    function openPrivateChatWithUser(partnerObj) {
+      if (!currentUser) return;
+      if (partnerObj.uid === currentUser.uid) {
+        showChatStatus("आप खुद से प्राइवेट चैट नहीं कर सकते। किसी दूसरे यूज़र को चुनें।", true);
+        return;
+      }
+      activeMode = "dm";
+      activeDmPartner = partnerObj;
+
+      chatsListTab.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      activeChatScreen.classList.remove("hidden");
+      backToChatsBtn.classList.remove("hidden");
+      setNavActive(navChatsBtn);
+      updateHeaderFavButton();
+
+      const name = partnerObj.name || (partnerObj.email ? partnerObj.email.split("@")[0] : "User");
+      chatHeaderAvatar.textContent = getInitial(name);
+      roomTitle.textContent = name;
+      roomSubtext.textContent = partnerObj.handle ? `@${partnerObj.handle}` : (partnerObj.email || "1-on-1 DM");
+      showChatStatus("");
+      startListeningMessages();
+    }
+
+    chatSearchInput.addEventListener("input", renderCloseFriendsAndList);
+    autoDeleteToggleBtn.addEventListener("click", toggleDeleteAfterSeen);
+
+    openNewChatBtn.addEventListener("click", () => {
+      newChatDrawer.classList.remove("hidden");
+      targetSearchInput.focus();
+    });
+
+    closeDrawerBtn.addEventListener("click", () => {
+      newChatDrawer.classList.add("hidden");
+      targetSearchInput.value = "";
+    });
+
+    headerFavBtn.addEventListener("click", () => {
+      if (activeMode === "dm" && activeDmPartner?.uid) {
+        toggleCloseFriend(activeDmPartner.uid);
+      }
+    });
+
+    navChatsBtn.addEventListener("click", showChatsListScreen);
+    navGlobalBtn.addEventListener("click", openGlobalRoomScreen);
+    navProfileBtn.addEventListener("click", showProfileScreen);
+    backToChatsBtn.addEventListener("click", showChatsListScreen);
+
+    startDmBtn.addEventListener("click", () => {
+      const rawQuery = targetSearchInput.value.trim().toLowerCase();
+      if (!rawQuery) {
+        showChatStatus("कृपया दूसरे यूज़र की @ID या Email लिखें।", true);
+        return;
+      }
+
+      const normalizedHandle = cleanHandle(rawQuery);
+      let found = null;
+
+      usersMap.forEach((u) => {
+        const uEmail = (u.email || "").toLowerCase();
+        const uHandle = cleanHandle(u.handle);
+        if (uEmail === rawQuery || (normalizedHandle && uHandle === normalizedHandle)) {
+          found = u;
+        }
+      });
+
+      if (!found) {
+        showChatStatus("यह @ID या Email अभी यूज़र्स लिस्ट में नहीं मिला। पहले उस यूज़र का लॉगिन होना ज़रूरी है।", true);
+        return;
+      }
+
+      newChatDrawer.classList.add("hidden");
+      targetSearchInput.value = "";
+      openPrivateChatWithUser(found);
+    });
+
+    saveNameBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      const newName = displayNameInput.value.trim();
+      if (!newName) {
+        showChatStatus("कृपया अपना नाम लिखें।", true);
+        return;
+      }
+      saveNameBtn.disabled = true;
+      try {
+        await currentUser.updateProfile({ displayName: newName });
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            name: newName,
+            handle: currentHandle || getDefaultHandle(currentUser),
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        refreshUserHeader();
+        renderCloseFriendsAndList();
+        showChatStatus("नाम सेव हो गया!");
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        saveNameBtn.disabled = false;
+      }
+    });
+
+    saveIdBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      const desired = cleanHandle(usernameInput.value);
+      if (desired.length < 3) {
+        showChatStatus("ID कम से कम 3 अक्षरों की रखें (केवल a-z, 0-9 और _ इस्तेमाल करें)।", true);
+        return;
+      }
+
+      saveIdBtn.disabled = true;
+      try {
+        const snap = await db.collection("users").where("handle", "==", desired).get();
+        let takenByOther = false;
+        snap.forEach((docSnap) => {
+          if (docSnap.id !== currentUser.uid) {
+            takenByOther = true;
+          }
+        });
+
+        if (takenByOther) {
+          showChatStatus(`@${desired} पहले से किसी और ने ली है। दूसरी ID चुनें।`, true);
+          return;
+        }
+
+        currentHandle = desired;
+        usernameInput.value = desired;
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            uid: currentUser.uid,
+            email: (currentUser.email || "").toLowerCase(),
+            name: getUserDisplayLabel(currentUser),
+            handle: currentHandle,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        refreshUserHeader();
+        renderCloseFriendsAndList();
+        showChatStatus(`आपकी ID @${currentHandle} सेव हो गई!`);
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        saveIdBtn.disabled = false;
+      }
+    });
+
+    registerBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        showStatus("कृपया Email और Password दोनों भरें।", true);
+        return;
+      }
+      registerBtn.disabled = true;
+      showStatus("खाता बनाया जा रहा है...");
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await loadOrInitUserProfile(cred.user);
+        showStatus("खाता सफलतापूर्वक बन गया!");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        registerBtn.disabled = false;
+      }
+    });
+
+    loginBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        showStatus("कृपया Email और Password दोनों भरें।", true);
+        return;
+      }
+      loginBtn.disabled = true;
+      showStatus("लॉगिन किया जा रहा है...");
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+        await loadOrInitUserProfile(cred.user);
+        showStatus("सफलतापूर्वक लॉगिन हो गया!");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
+        clearScheduledVanishTimers();
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        if (unsubscribeUsers) {
+          unsubscribeUsers();
+          unsubscribeUsers = null;
+        }
+        activeDmPartner = null;
+        currentHandle = "";
+        await auth.signOut();
+        emailInput.value = "";
+        passwordInput.value = "";
+        displayNameInput.value = "";
+        usernameInput.value = "";
+        targetSearchInput.value = "";
+        chatSearchInput.value = "";
+        showStatus("आप लॉगआउट हो गए हैं।");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        logoutBtn.disabled = false;
+      }
+    });
+
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !currentUser) return;
+
+      if (activeMode === "dm" && !activeDmPartner) {
+        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र को चुनें।", true);
+        return;
+      }
+
+      sendBtn.disabled = true;
+      showChatStatus("");
+      try {
+        const payload = {
+          text,
+          senderUid: currentUser.uid,
+          senderName: getUserDisplayLabel(currentUser),
+          senderHandle: currentHandle || getDefaultHandle(currentUser),
+          senderEmail: currentUser.email || "Logged in user",
+          deleteAfterSeen: Boolean(activeMode === "dm" && deleteAfterSeenEnabled),
+          seenBy: [],
+          createdAt: serverTimestamp()
+        };
+        if (activeMode === "dm" && activeDmPartner) {
+          payload.recipientUid = activeDmPartner.uid;
+          payload.recipientHandle = activeDmPartner.handle || "";
+          payload.recipientEmail = activeDmPartner.email || "";
+        }
+
+        await getMessagesCollectionRef().add(payload);
+        messageInput.value = "";
+        messageInput.focus();
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      if (user) {
+        loadCloseFriends(user.uid);
+        loadUserSettings(user.uid);
+        authSection.classList.add("hidden");
+        mainAppView.classList.remove("hidden");
+        bottomNav.classList.remove("hidden");
+        await loadOrInitUserProfile(user);
+        startListeningUsers();
+        showChatsListScreen();
+      } else {
+        clearScheduledVanishTimers();
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
+        if (unsubscribeUsers) {
+          unsubscribeUsers();
+          unsubscribeUsers = null;
+        }
+        closeFriendUids = new Set();
+        deleteAfterSeenEnabled = false;
+        mainAppView.classList.add("hidden");
+        bottomNav.classList.add("hidden");
+        authSection.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
