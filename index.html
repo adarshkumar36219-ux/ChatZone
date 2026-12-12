@@ -302,6 +302,7 @@
       color: #ffffff;
       flex-shrink: 0;
       overflow: hidden;
+      cursor: zoom-in;
     }
     .avatar img, .cf-avatar-inner img {
       width: 100%;
@@ -570,6 +571,113 @@
     .toggle-btn.is-on {
       background: linear-gradient(135deg, #059669, #10b981);
     }
+    .owner-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #0e1320;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 11px;
+    }
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    .owner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .owner-item {
+      background: #0e1320;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .owner-item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+    .owner-item-sub {
+      color: #9ca3af;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.92);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+    }
+    .photo-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .photo-modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+    .photo-modal-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    .photo-modal-img {
+      max-width: 88vw;
+      max-height: 62vh;
+      border-radius: 20px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      cursor: zoom-in;
+    }
+    .photo-modal-fallback {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .photo-modal-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .photo-modal-controls button {
+      width: auto;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
     .bottom-nav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -577,6 +685,9 @@
       padding: 10px 12px;
       background: #161c2e;
       border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .bottom-nav.owner-mode {
+      grid-template-columns: repeat(4, 1fr);
     }
     .nav-btn {
       padding: 9px 6px;
@@ -669,7 +780,7 @@
             <div class="avatar" id="chatHeaderAvatar">C</div>
             <div class="chat-header-meta">
               <div class="chat-header-title" id="roomTitle">ChatZone Global Room</div>
-              <div class="chat-header-sub" id="roomSubtext">अपने मैसेज को दबाए रखें (Edit / Delete)</div>
+              <div class="chat-header-sub" id="roomSubtext">मैसेज को दबाए रखें (Edit / Delete)</div>
             </div>
             <button type="button" class="fav-btn hidden" id="headerFavBtn">☆</button>
           </div>
@@ -743,14 +854,67 @@
           <button type="button" class="danger" id="logoutBtn">लॉगआउट करें</button>
         </section>
 
+        <!-- Tab 4: Owner Dashboard (Only for Owner) -->
+        <section class="card hidden" id="ownerTab">
+          <h2>Owner Dashboard</h2>
+          <p class="subtext">यहाँ नई बनी IDs, यूज़र्स के रुकने का समय और उनकी गतिविधियों का लाइव सारांश दिखता है।</p>
+
+          <div class="owner-stats-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="ownerTotalUsersVal">0</div>
+              <div class="stat-label">कुल बनी IDs</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="ownerNewTodayVal">0</div>
+              <div class="stat-label">आज की नई IDs</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="ownerActiveNowVal">0</div>
+              <div class="stat-label">अभी एक्टिव (2 मि.)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="ownerAvgStayVal">0m</div>
+              <div class="stat-label">औसत रुकने का समय</div>
+            </div>
+          </div>
+
+          <h3>यूज़र्स—कितनी देर रुके और कब आए</h3>
+          <div class="owner-list" id="ownerUsersList">
+            <div class="empty-msg">डेटा लोड हो रहा है...</div>
+          </div>
+
+          <h3>यूज़र्स यहाँ क्या कर रहे हैं (Recent Activity)</h3>
+          <div class="owner-list" id="ownerActivityList">
+            <div class="empty-msg">गतिविधियाँ लोड हो रही हैं...</div>
+          </div>
+        </section>
+
         <div class="status-msg" id="chatStatus"></div>
       </div>
     </main>
+
+    <!-- Fullscreen Profile Photo Zoom Viewer -->
+    <div class="photo-modal hidden" id="photoViewerModal">
+      <div class="photo-modal-top">
+        <div class="photo-modal-title" id="photoViewerTitle">Profile Photo</div>
+        <button type="button" class="icon-btn secondary" id="closePhotoViewerBtn">✕ बंद</button>
+      </div>
+      <div class="photo-modal-stage" id="photoViewerStage">
+        <img class="photo-modal-img hidden" id="photoViewerImg" alt="Zoomed Profile Photo">
+        <div class="photo-modal-fallback hidden" id="photoViewerFallback">A</div>
+      </div>
+      <div class="photo-modal-controls">
+        <button type="button" class="secondary" id="zoomOutPhotoBtn">- Zoom</button>
+        <button type="button" class="secondary" id="resetZoomPhotoBtn">1x</button>
+        <button type="button" id="zoomInPhotoBtn">+ Zoom</button>
+      </div>
+    </div>
 
     <nav class="bottom-nav hidden" id="bottomNav">
       <button type="button" class="nav-btn active" id="navChatsBtn">Chats</button>
       <button type="button" class="nav-btn" id="navGlobalBtn">Global</button>
       <button type="button" class="nav-btn" id="navProfileBtn">Profile</button>
+      <button type="button" class="nav-btn hidden" id="navOwnerBtn">Owner</button>
     </nav>
   </div>
 
@@ -767,6 +931,8 @@
       appId: "1:342880667296:web:644314b437bb182347abc5",
       measurementId: "G-SXD68FC3ZJ"
     };
+
+    const OWNER_EMAILS = ["adarshkumar36219@gmail.com"];
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
@@ -790,10 +956,12 @@
     const chatsListTab = document.getElementById("chatsListTab");
     const activeChatScreen = document.getElementById("activeChatScreen");
     const profileTab = document.getElementById("profileTab");
+    const ownerTab = document.getElementById("ownerTab");
 
     const navChatsBtn = document.getElementById("navChatsBtn");
     const navGlobalBtn = document.getElementById("navGlobalBtn");
     const navProfileBtn = document.getElementById("navProfileBtn");
+    const navOwnerBtn = document.getElementById("navOwnerBtn");
     const backToChatsBtn = document.getElementById("backToChatsBtn");
 
     const emailInput = document.getElementById("emailInput");
@@ -816,6 +984,22 @@
     const saveIdBtn = document.getElementById("saveIdBtn");
     const autoDeleteToggleBtn = document.getElementById("autoDeleteToggleBtn");
     const toggleDummyUsersBtn = document.getElementById("toggleDummyUsersBtn");
+
+    const ownerTotalUsersVal = document.getElementById("ownerTotalUsersVal");
+    const ownerNewTodayVal = document.getElementById("ownerNewTodayVal");
+    const ownerActiveNowVal = document.getElementById("ownerActiveNowVal");
+    const ownerAvgStayVal = document.getElementById("ownerAvgStayVal");
+    const ownerUsersList = document.getElementById("ownerUsersList");
+    const ownerActivityList = document.getElementById("ownerActivityList");
+
+    const photoViewerModal = document.getElementById("photoViewerModal");
+    const photoViewerTitle = document.getElementById("photoViewerTitle");
+    const closePhotoViewerBtn = document.getElementById("closePhotoViewerBtn");
+    const photoViewerImg = document.getElementById("photoViewerImg");
+    const photoViewerFallback = document.getElementById("photoViewerFallback");
+    const zoomOutPhotoBtn = document.getElementById("zoomOutPhotoBtn");
+    const resetZoomPhotoBtn = document.getElementById("resetZoomPhotoBtn");
+    const zoomInPhotoBtn = document.getElementById("zoomInPhotoBtn");
 
     const chatSearchInput = document.getElementById("chatSearchInput");
     const openNewChatBtn = document.getElementById("openNewChatBtn");
@@ -848,17 +1032,219 @@
     let currentUser = null;
     let currentHandle = "";
     let currentPhotoUrl = "";
+    let isOwnerUser = false;
     let deleteAfterSeenEnabled = false;
     let dummyUsersEnabled = false;
     let unsubscribeMessages = null;
     let unsubscribeUsers = null;
+    let unsubscribeActivities = null;
+    let heartbeatTimer = null;
     let activeMode = "global";
     let activeDmPartner = null;
     let realUsersMap = new Map();
+    let activitiesList = [];
     let closeFriendUids = new Set();
     let scheduledVanishTimers = new Map();
     let selectedMsg = null;
     let editingMsgId = null;
+    let photoZoomScale = 1;
+
+    function applyPhotoZoom(scale) {
+      photoZoomScale = Math.min(3.5, Math.max(1, Number(scale.toFixed(2))));
+      photoViewerImg.style.transform = `scale(${photoZoomScale})`;
+      photoViewerImg.style.cursor = photoZoomScale > 1 ? "zoom-out" : "zoom-in";
+    }
+
+    function openPhotoViewer(name, photoUrl) {
+      photoViewerTitle.textContent = name || "Profile Photo";
+      applyPhotoZoom(1);
+      if (photoUrl) {
+        photoViewerImg.src = photoUrl;
+        photoViewerImg.alt = name || "Profile Photo";
+        photoViewerImg.classList.remove("hidden");
+        photoViewerFallback.classList.add("hidden");
+      } else {
+        photoViewerImg.classList.add("hidden");
+        photoViewerFallback.textContent = getInitial(name);
+        photoViewerFallback.classList.remove("hidden");
+      }
+      photoViewerModal.classList.remove("hidden");
+    }
+
+    function closePhotoViewer() {
+      applyPhotoZoom(1);
+      photoViewerModal.classList.add("hidden");
+    }
+
+    function checkIsOwner(user) {
+      const em = (user?.email || "").trim().toLowerCase();
+      return Boolean(em && OWNER_EMAILS.includes(em));
+    }
+
+    function formatDuration(totalSec) {
+      const sec = Math.max(0, Number(totalSec) || 0);
+      if (sec < 60) return `${sec}s`;
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      if (mins < 60) return rem ? `${mins}m ${rem}s` : `${mins}m`;
+      const hrs = Math.floor(mins / 60);
+      return `${hrs}h ${mins % 60}m`;
+    }
+
+    async function recordActivity(actionText) {
+      if (!currentUser) return;
+      try {
+        await db.collection("activities").add({
+          uid: currentUser.uid,
+          name: getUserDisplayLabel(currentUser),
+          handle: currentHandle || getDefaultHandle(currentUser),
+          action: actionText,
+          createdAt: serverTimestamp()
+        });
+      } catch (_) {}
+    }
+
+    function startPresenceHeartbeat() {
+      stopPresenceHeartbeat();
+      if (!currentUser) return;
+
+      const ping = async () => {
+        if (!currentUser || document.hidden) return;
+        try {
+          await db.collection("users").doc(currentUser.uid).set(
+            {
+              lastSeen: serverTimestamp(),
+              activeSeconds: firebase.firestore.FieldValue.increment(15)
+            },
+            { merge: true }
+          );
+        } catch (_) {}
+      };
+
+      ping();
+      heartbeatTimer = setInterval(ping, 15000);
+    }
+
+    function stopPresenceHeartbeat() {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    }
+
+    function renderOwnerDashboard() {
+      if (!isOwnerUser) return;
+
+      const allReal = Array.from(realUsersMap.values());
+      const nowMs = Date.now();
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+      const startOfDayMs = startOfDay.getTime();
+
+      let newToday = 0;
+      let activeNow = 0;
+      let totalStaySec = 0;
+
+      allReal.forEach((u) => {
+        const createdMs = u.createdAt?.toDate ? u.createdAt.toDate().getTime() : 0;
+        if (createdMs >= startOfDayMs) newToday += 1;
+
+        const seenMs = u.lastSeen?.toDate ? u.lastSeen.toDate().getTime() : 0;
+        if (seenMs && nowMs - seenMs <= 2 * 60 * 1000) activeNow += 1;
+
+        totalStaySec += Number(u.activeSeconds) || 0;
+      });
+
+      ownerTotalUsersVal.textContent = String(allReal.length);
+      ownerNewTodayVal.textContent = String(newToday);
+      ownerActiveNowVal.textContent = String(activeNow);
+      const avgSec = allReal.length ? Math.round(totalStaySec / allReal.length) : 0;
+      ownerAvgStayVal.textContent = formatDuration(avgSec);
+
+      ownerUsersList.innerHTML = "";
+      if (!allReal.length) {
+        ownerUsersList.innerHTML = '<div class="empty-msg">कोई यूज़र रिकॉर्ड नहीं मिला।</div>';
+      } else {
+        allReal
+          .sort((a, b) => {
+            const ta = a.lastSeen?.toDate ? a.lastSeen.toDate().getTime() : 0;
+            const tb = b.lastSeen?.toDate ? b.lastSeen.toDate().getTime() : 0;
+            return tb - ta;
+          })
+          .forEach((u) => {
+            const row = document.createElement("div");
+            row.className = "owner-item";
+
+            const top = document.createElement("div");
+            top.className = "owner-item-top";
+            const nm = document.createElement("span");
+            nm.textContent = `${u.name || "User"} (@${u.handle || "id"})`;
+            const stay = document.createElement("span");
+            stay.textContent = `रुके: ${formatDuration(u.activeSeconds || 0)}`;
+            top.appendChild(nm);
+            top.appendChild(stay);
+
+            const sub = document.createElement("div");
+            sub.className = "owner-item-sub";
+            const seenStr = u.lastSeen?.toDate
+              ? u.lastSeen.toDate().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" })
+              : "—";
+            sub.textContent = `${u.email || ""} • आखिरी सक्रिय: ${seenStr}`;
+
+            row.appendChild(top);
+            row.appendChild(sub);
+            ownerUsersList.appendChild(row);
+          });
+      }
+
+      ownerActivityList.innerHTML = "";
+      if (!activitiesList.length) {
+        ownerActivityList.innerHTML = '<div class="empty-msg">अभी कोई गतिविधि दर्ज नहीं हुई है।</div>';
+      } else {
+        activitiesList.slice(0, 20).forEach((act) => {
+          const row = document.createElement("div");
+          row.className = "owner-item";
+
+          const top = document.createElement("div");
+          top.className = "owner-item-top";
+          const who = document.createElement("span");
+          who.textContent = `${act.name || "User"} (@${act.handle || "id"})`;
+          const tm = document.createElement("span");
+          tm.textContent = formatTime(act.createdAt);
+          top.appendChild(who);
+          top.appendChild(tm);
+
+          const sub = document.createElement("div");
+          sub.className = "owner-item-sub";
+          sub.textContent = act.action || "";
+
+          row.appendChild(top);
+          row.appendChild(sub);
+          ownerActivityList.appendChild(row);
+        });
+      }
+    }
+
+    function startListeningActivities() {
+      if (unsubscribeActivities) {
+        unsubscribeActivities();
+        unsubscribeActivities = null;
+      }
+      if (!isOwnerUser) return;
+
+      unsubscribeActivities = db
+        .collection("activities")
+        .orderBy("createdAt", "desc")
+        .limit(25)
+        .onSnapshot(
+          (snap) => {
+            activitiesList = [];
+            snap.forEach((d) => activitiesList.push(d.data()));
+            renderOwnerDashboard();
+          },
+          () => {}
+        );
+    }
 
     function getFavStorageKey(uid) {
       return `chatzone_close_friends_${uid}`;
@@ -1027,6 +1413,7 @@
         );
         refreshUserHeader();
         renderCloseFriendsAndList();
+        recordActivity("Profile Photo बदली");
         showChatStatus("Profile Photo सेव हो गई!");
       } catch (err) {
         showChatStatus(err?.message || "Photo सेव करने में समस्या आई।", true);
@@ -1050,6 +1437,7 @@
         );
         refreshUserHeader();
         renderCloseFriendsAndList();
+        recordActivity("Profile Photo हटाई");
         showChatStatus("Profile Photo हटा दी गई।");
       } catch (err) {
         showChatStatus(friendlyError(err), true);
@@ -1122,6 +1510,7 @@
       try {
         await getMessagesCollectionRef().doc(docId).delete();
         clearSelection();
+        recordActivity("मैसेज डिलीट किया");
       } catch (err) {
         showChatStatus(friendlyError(err), true);
       }
@@ -1183,6 +1572,10 @@
       const name = getUserDisplayLabel(currentUser);
       const handle = currentHandle || getDefaultHandle(currentUser);
       setAvatarContent(profileAvatar, name, currentPhotoUrl);
+      profileAvatar.onclick = (ev) => {
+        ev.stopPropagation();
+        openPhotoViewer(name, currentPhotoUrl);
+      };
       currentUserName.textContent = name;
       currentUserHandle.textContent = "@" + handle;
       currentUserEmail.textContent = currentUser.email || "";
@@ -1196,7 +1589,7 @@
     }
 
     function setNavActive(btn) {
-      [navChatsBtn, navGlobalBtn, navProfileBtn].forEach((b) => b.classList.remove("active"));
+      [navChatsBtn, navGlobalBtn, navProfileBtn, navOwnerBtn].forEach((b) => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
     }
 
@@ -1205,6 +1598,7 @@
       chatsListTab.classList.remove("hidden");
       activeChatScreen.classList.add("hidden");
       profileTab.classList.add("hidden");
+      ownerTab.classList.add("hidden");
       setNavActive(navChatsBtn);
       showChatStatus("");
     }
@@ -1214,7 +1608,20 @@
       chatsListTab.classList.add("hidden");
       activeChatScreen.classList.add("hidden");
       profileTab.classList.remove("hidden");
+      ownerTab.classList.add("hidden");
       setNavActive(navProfileBtn);
+      showChatStatus("");
+    }
+
+    function showOwnerScreen() {
+      if (!isOwnerUser) return;
+      clearSelection();
+      chatsListTab.classList.add("hidden");
+      activeChatScreen.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      ownerTab.classList.remove("hidden");
+      setNavActive(navOwnerBtn);
+      renderOwnerDashboard();
       showChatStatus("");
     }
 
@@ -1262,7 +1669,7 @@
       return db.collection("messages");
     }
 
-    async function loadOrInitUserProfile(user) {
+    async function loadOrInitUserProfile(user, isNewAccount = false) {
       if (!user) return;
       const fallbackHandle = getDefaultHandle(user);
       try {
@@ -1279,18 +1686,23 @@
           renderAutoDeleteSettingUI();
         }
 
-        await docRef.set(
-          {
-            uid: user.uid,
-            email: (user.email || "").toLowerCase(),
-            name: getUserDisplayLabel(user),
-            handle: currentHandle,
-            photoUrl: currentPhotoUrl,
-            deleteAfterSeen: deleteAfterSeenEnabled,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
+        const payload = {
+          uid: user.uid,
+          email: (user.email || "").toLowerCase(),
+          name: getUserDisplayLabel(user),
+          handle: currentHandle,
+          photoUrl: currentPhotoUrl,
+          deleteAfterSeen: deleteAfterSeenEnabled,
+          lastSeen: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        if (!snap.exists || !existing?.createdAt) {
+          payload.createdAt = serverTimestamp();
+          payload.activeSeconds = Number(existing?.activeSeconds) || 0;
+        }
+
+        await docRef.set(payload, { merge: true });
+        await recordActivity(isNewAccount ? "नई ID बनाई" : "ऐप में लॉगिन किया");
       } catch (_) {
         currentHandle = fallbackHandle;
       }
@@ -1373,6 +1785,10 @@
         const av = document.createElement("div");
         av.className = "avatar";
         setAvatarContent(av, name, u.photoUrl || "");
+        av.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openPhotoViewer(name, u.photoUrl || "");
+        });
 
         const info = document.createElement("div");
         info.className = "chat-row-info";
@@ -1431,6 +1847,7 @@
           }
         });
         renderCloseFriendsAndList();
+        renderOwnerDashboard();
       });
     }
 
@@ -1561,14 +1978,20 @@
       activeDmPartner = null;
       chatsListTab.classList.add("hidden");
       profileTab.classList.add("hidden");
+      ownerTab.classList.add("hidden");
       activeChatScreen.classList.remove("hidden");
       backToChatsBtn.classList.add("hidden");
       setNavActive(navGlobalBtn);
       updateHeaderFavButton();
 
       setAvatarContent(chatHeaderAvatar, "G", "");
+      chatHeaderAvatar.onclick = (ev) => {
+        ev.stopPropagation();
+        openPhotoViewer("ChatZone Global Room", "");
+      };
       roomTitle.textContent = "ChatZone Global Room";
       roomSubtext.textContent = "मैसेज को दबाए रखें (Edit / Delete)";
+      recordActivity("Global Room खोला");
       showChatStatus("");
       startListeningMessages();
     }
@@ -1584,6 +2007,7 @@
 
       chatsListTab.classList.add("hidden");
       profileTab.classList.add("hidden");
+      ownerTab.classList.add("hidden");
       activeChatScreen.classList.remove("hidden");
       backToChatsBtn.classList.remove("hidden");
       setNavActive(navChatsBtn);
@@ -1591,11 +2015,29 @@
 
       const name = partnerObj.name || (partnerObj.email ? partnerObj.email.split("@")[0] : "User");
       setAvatarContent(chatHeaderAvatar, name, partnerObj.photoUrl || "");
+      chatHeaderAvatar.onclick = (ev) => {
+        ev.stopPropagation();
+        openPhotoViewer(name, partnerObj.photoUrl || "");
+      };
       roomTitle.textContent = name;
       roomSubtext.textContent = partnerObj.handle ? `@${partnerObj.handle}` : (partnerObj.email || "1-on-1 DM");
+      recordActivity(`DM खोला: ${name}`);
       showChatStatus("");
       startListeningMessages();
     }
+
+    closePhotoViewerBtn.addEventListener("click", closePhotoViewer);
+    photoViewerModal.addEventListener("click", (ev) => {
+      if (ev.target === photoViewerModal || ev.target === photoViewerStage) {
+        closePhotoViewer();
+      }
+    });
+    zoomInPhotoBtn.addEventListener("click", () => applyPhotoZoom(photoZoomScale + 0.5));
+    zoomOutPhotoBtn.addEventListener("click", () => applyPhotoZoom(photoZoomScale - 0.5));
+    resetZoomPhotoBtn.addEventListener("click", () => applyPhotoZoom(1));
+    photoViewerImg.addEventListener("click", () => {
+      applyPhotoZoom(photoZoomScale > 1 ? 1 : 2);
+    });
 
     chatSearchInput.addEventListener("input", renderCloseFriendsAndList);
     autoDeleteToggleBtn.addEventListener("click", toggleDeleteAfterSeen);
@@ -1645,6 +2087,7 @@
     navChatsBtn.addEventListener("click", showChatsListScreen);
     navGlobalBtn.addEventListener("click", openGlobalRoomScreen);
     navProfileBtn.addEventListener("click", showProfileScreen);
+    navOwnerBtn.addEventListener("click", showOwnerScreen);
     backToChatsBtn.addEventListener("click", showChatsListScreen);
 
     startDmBtn.addEventListener("click", () => {
@@ -1697,6 +2140,7 @@
         );
         refreshUserHeader();
         renderCloseFriendsAndList();
+        recordActivity(`नाम बदला: ${newName}`);
         showChatStatus("नाम सेव हो गया!");
       } catch (err) {
         showChatStatus(friendlyError(err), true);
@@ -1743,6 +2187,7 @@
         );
         refreshUserHeader();
         renderCloseFriendsAndList();
+        recordActivity(`@ID सेट की: @${currentHandle}`);
         showChatStatus(`आपकी ID @${currentHandle} सेव हो गई!`);
       } catch (err) {
         showChatStatus(friendlyError(err), true);
@@ -1762,7 +2207,7 @@
       showStatus("खाता बनाया जा रहा है...");
       try {
         const cred = await auth.createUserWithEmailAndPassword(email, password);
-        await loadOrInitUserProfile(cred.user);
+        await loadOrInitUserProfile(cred.user, true);
         showStatus("खाता सफलतापूर्वक बन गया!");
       } catch (err) {
         showStatus(friendlyError(err), true);
@@ -1782,7 +2227,7 @@
       showStatus("लॉगिन किया जा रहा है...");
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
-        await loadOrInitUserProfile(cred.user);
+        await loadOrInitUserProfile(cred.user, false);
         showStatus("सफलतापूर्वक लॉगिन हो गया!");
       } catch (err) {
         showStatus(friendlyError(err), true);
@@ -1794,6 +2239,8 @@
     logoutBtn.addEventListener("click", async () => {
       logoutBtn.disabled = true;
       try {
+        closePhotoViewer();
+        stopPresenceHeartbeat();
         clearScheduledVanishTimers();
         clearSelection();
         if (unsubscribeMessages) {
@@ -1804,9 +2251,14 @@
           unsubscribeUsers();
           unsubscribeUsers = null;
         }
+        if (unsubscribeActivities) {
+          unsubscribeActivities();
+          unsubscribeActivities = null;
+        }
         activeDmPartner = null;
         currentHandle = "";
         currentPhotoUrl = "";
+        isOwnerUser = false;
         await auth.signOut();
         emailInput.value = "";
         passwordInput.value = "";
@@ -1838,6 +2290,7 @@
           });
           messageInput.value = "";
           clearSelection();
+          recordActivity("मैसेज एडिट किया");
           messageInput.focus();
         } catch (err) {
           showChatStatus(friendlyError(err), true);
@@ -1873,6 +2326,7 @@
 
         await getMessagesCollectionRef().add(payload);
         messageInput.value = "";
+        recordActivity(activeMode === "dm" ? "DM में मैसेज भेजा" : "Global में मैसेज भेजा");
         messageInput.focus();
       } catch (err) {
         showChatStatus(friendlyError(err), true);
@@ -1884,15 +2338,29 @@
     auth.onAuthStateChanged(async (user) => {
       currentUser = user;
       if (user) {
+        isOwnerUser = checkIsOwner(user);
         loadCloseFriends(user.uid);
         loadUserSettings(user.uid);
         authSection.classList.add("hidden");
         mainAppView.classList.remove("hidden");
         bottomNav.classList.remove("hidden");
-        await loadOrInitUserProfile(user);
+
+        if (isOwnerUser) {
+          bottomNav.classList.add("owner-mode");
+          navOwnerBtn.classList.remove("hidden");
+        } else {
+          bottomNav.classList.remove("owner-mode");
+          navOwnerBtn.classList.add("hidden");
+        }
+
+        await loadOrInitUserProfile(user, false);
+        startPresenceHeartbeat();
         startListeningUsers();
+        startListeningActivities();
         showChatsListScreen();
       } else {
+        closePhotoViewer();
+        stopPresenceHeartbeat();
         clearScheduledVanishTimers();
         clearSelection();
         if (unsubscribeMessages) {
@@ -1903,10 +2371,17 @@
           unsubscribeUsers();
           unsubscribeUsers = null;
         }
+        if (unsubscribeActivities) {
+          unsubscribeActivities();
+          unsubscribeActivities = null;
+        }
         closeFriendUids = new Set();
         currentPhotoUrl = "";
+        isOwnerUser = false;
         deleteAfterSeenEnabled = false;
         dummyUsersEnabled = false;
+        bottomNav.classList.remove("owner-mode");
+        navOwnerBtn.classList.add("hidden");
         mainAppView.classList.add("hidden");
         bottomNav.classList.add("hidden");
         authSection.classList.remove("hidden");
