@@ -9,12 +9,12 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, #1d1646 0%, #090d20 70%);
-      color: #ffffff;
+      background: #0b0e17;
+      color: #f3f4f6;
       display: flex;
       justify-content: center;
       padding: 12px;
@@ -23,42 +23,45 @@
       width: 100%;
       max-width: 440px;
       min-height: calc(100vh - 24px);
-      background: #111633;
-      border: 1px solid rgba(139, 92, 246, 0.28);
+      background: #121726;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 26px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 14px 16px;
-      background: rgba(20, 26, 61, 0.96);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #161c2e;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       gap: 10px;
     }
     .logo {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
-      background: linear-gradient(90deg, #a78bfa, #ec4899);
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .tagline {
       font-size: 11px;
-      color: #c4b5fd;
+      color: #9ca3af;
       margin-top: 1px;
     }
     .badge {
       font-size: 11px;
+      font-weight: 600;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(124, 58, 237, 0.24);
-      border: 1px solid rgba(167, 139, 250, 0.38);
-      color: #e9d5ff;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: #93c5fd;
       white-space: nowrap;
     }
     .content-area {
@@ -67,10 +70,11 @@
       display: flex;
       flex-direction: column;
       overflow-y: auto;
+      padding-bottom: 20px;
     }
     .card {
-      background: #192047;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #182034;
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 20px;
       padding: 16px;
       margin-bottom: 12px;
@@ -79,54 +83,61 @@
       font-size: 18px;
       margin-bottom: 6px;
     }
+    h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #e5e7eb;
+    }
     .subtext {
       font-size: 13px;
-      color: #cbd5e1;
+      color: #9ca3af;
       margin-bottom: 14px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     label {
       display: block;
       font-size: 12px;
-      color: #cbd5e1;
+      color: #9ca3af;
       margin-bottom: 6px;
     }
     input {
       width: 100%;
-      padding: 12px 13px;
-      border-radius: 14px;
-      border: 1px solid rgba(167, 139, 250, 0.28);
-      background: #0c1026;
-      color: #ffffff;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0e1320;
+      color: #f9fafb;
       font-size: 14px;
-      margin-bottom: 10px;
       outline: none;
     }
     input:focus {
-      border-color: #a78bfa;
+      border-color: #60a5fa;
     }
     .btn-row {
       display: flex;
       gap: 10px;
+      margin-top: 4px;
     }
     button {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border: none;
-      border-radius: 14px;
+      border-radius: 13px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       color: #ffffff;
-      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
     }
     button.secondary {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
     }
     button.danger {
-      background: rgba(220, 38, 38, 0.24);
-      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
     }
     button.small-btn {
       width: auto;
@@ -136,9 +147,9 @@
     }
     button.icon-btn {
       width: auto;
-      padding: 8px 12px;
+      padding: 7px 11px;
       font-size: 12px;
-      border-radius: 12px;
+      border-radius: 11px;
       white-space: nowrap;
     }
     .status-msg {
@@ -151,29 +162,21 @@
     .hidden {
       display: none !important;
     }
-    .section-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
+    .search-wrap {
+      margin-bottom: 12px;
     }
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .pill {
-      font-size: 11px;
-      color: #ddd6fe;
-      background: rgba(139, 92, 246, 0.24);
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-    .search-box {
-      background: #192047;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
+    .new-chat-drawer {
+      background: #182034;
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 16px;
       padding: 12px;
       margin-bottom: 12px;
+    }
+    .new-chat-drawer-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 8px;
     }
     .inline-row {
       display: flex;
@@ -181,36 +184,117 @@
       align-items: center;
     }
     .inline-row input {
-      margin-bottom: 0;
       flex: 1;
       padding: 10px 12px;
       font-size: 13px;
     }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      margin-top: 4px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #d1d5db;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .close-friends-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin-bottom: 6px;
+    }
+    .cf-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 66px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cf-avatar-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px;
+    }
+    .cf-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+    }
+    .cf-name {
+      font-size: 11px;
+      color: #e5e7eb;
+      max-width: 66px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .cf-empty-hint {
+      font-size: 12px;
+      color: #9ca3af;
+      background: #182034;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
     .chat-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .chat-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 12px;
-      border-radius: 16px;
-      background: #192047;
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: #182034;
+      border: 1px solid rgba(255, 255, 255, 0.06);
       cursor: pointer;
+    }
+    .chat-row:hover {
+      border-color: rgba(96, 165, 250, 0.35);
     }
     .avatar {
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       color: #ffffff;
       flex-shrink: 0;
     }
@@ -221,18 +305,49 @@
     .chat-row-name {
       font-size: 14px;
       font-weight: 700;
-      color: #ffffff;
+      color: #f9fafb;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .chat-row-sub {
       font-size: 12px;
-      color: #f9a8d4;
+      color: #9ca3af;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .fav-btn {
+      width: auto;
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #d1d5db;
+      flex-shrink: 0;
+    }
+    .fav-btn.is-fav {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .fab-btn {
+      position: sticky;
+      align-self: flex-end;
+      bottom: 6px;
+      margin-top: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
     }
     .chat-screen {
       display: flex;
@@ -243,7 +358,7 @@
     .chat-header {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       padding-bottom: 10px;
       margin-bottom: 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -261,7 +376,7 @@
     }
     .chat-header-sub {
       font-size: 11px;
-      color: #c4b5fd;
+      color: #9ca3af;
       margin-top: 1px;
     }
     .messages-box {
@@ -269,9 +384,9 @@
       min-height: 300px;
       max-height: 420px;
       overflow-y: auto;
-      background: #0b0f24;
+      background: #0d121f;
       border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -281,30 +396,58 @@
     .msg-item {
       max-width: 84%;
       padding: 9px 12px;
-      border-radius: 15px;
+      border-radius: 14px;
       font-size: 14px;
       line-height: 1.35;
       word-break: break-word;
-      background: #232d63;
+      background: #1e2740;
       border: 1px solid rgba(255, 255, 255, 0.06);
       align-self: flex-start;
     }
     .msg-item.mine {
       align-self: flex-end;
-      background: linear-gradient(135deg, #7c3aed, #6d28d9);
-      border-color: rgba(196, 181, 253, 0.35);
+      background: linear-gradient(135deg, #2563eb, #4338ca);
+    }
+    .msg-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
     }
     .msg-sender {
       font-size: 11px;
-      color: #e9d5ff;
-      margin-bottom: 2px;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    .msg-item.mine .msg-sender {
+      color: #dbeafe;
+    }
+    .msg-del-btn {
+      width: auto;
+      padding: 1px 6px;
+      font-size: 10px;
+      border-radius: 6px;
+      background: rgba(248, 113, 113, 0.2);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      font-weight: 600;
+    }
+    .msg-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+    .msg-vanish-tag {
+      font-size: 10px;
+      color: #fbbf24;
       font-weight: 600;
     }
     .msg-time {
       font-size: 10px;
       color: #cbd5e1;
-      margin-top: 3px;
-      text-align: right;
       opacity: 0.85;
     }
     .empty-msg {
@@ -320,12 +463,11 @@
       align-items: center;
     }
     .send-row input {
-      margin-bottom: 0;
       flex: 1;
     }
     .send-btn {
       width: auto;
-      padding: 12px 15px;
+      padding: 11px 15px;
       white-space: nowrap;
     }
     .profile-header-card {
@@ -345,35 +487,68 @@
     }
     .profile-handle {
       font-size: 12px;
-      color: #f9a8d4;
+      color: #93c5fd;
       font-weight: 600;
       margin-top: 2px;
     }
     .profile-email {
       font-size: 11px;
-      color: #cbd5e1;
+      color: #9ca3af;
       margin-top: 2px;
       word-break: break-all;
+    }
+    .setting-box {
+      background: #0e1320;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .setting-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+    .setting-desc {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .toggle-btn {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+    .toggle-btn.is-on {
+      background: linear-gradient(135deg, #059669, #10b981);
     }
     .bottom-nav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       padding: 10px 12px;
-      background: rgba(20, 26, 61, 0.98);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #161c2e;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
     .nav-btn {
       padding: 9px 6px;
       font-size: 12px;
       border-radius: 12px;
       background: transparent;
-      color: #cbd5e1;
+      color: #9ca3af;
       font-weight: 700;
     }
     .nav-btn.active {
-      background: linear-gradient(135deg, #7c3aed, #ec4899);
-      color: #ffffff;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.35);
     }
   </style>
 </head>
@@ -394,10 +569,10 @@
         <p class="subtext">Email और Password डालकर नया खाता बनाएँ या पहले से बने खाते में लॉगिन करें।</p>
 
         <label for="emailInput">Email पता</label>
-        <input type="email" id="emailInput" placeholder="naam@example.com" autocomplete="email">
+        <input type="email" id="emailInput" placeholder="naam@example.com" autocomplete="email" style="margin-bottom: 10px;">
 
         <label for="passwordInput">Password (कम से कम 6 अक्षर)</label>
-        <input type="password" id="passwordInput" placeholder="••••••" autocomplete="current-password">
+        <input type="password" id="passwordInput" placeholder="••••••" autocomplete="current-password" style="margin-bottom: 12px;">
 
         <div class="btn-row">
           <button type="button" id="registerBtn">नया खाता बनाएँ</button>
@@ -410,22 +585,40 @@
       <!-- Authenticated Main App -->
       <div class="hidden" id="mainAppView" style="display: flex; flex-direction: column; flex: 1;">
         <!-- Tab 1: Chats List -->
-        <section id="chatsListTab">
-          <div class="search-box">
+        <section id="chatsListTab" style="display: flex; flex-direction: column; flex: 1;">
+          <div class="search-wrap">
+            <input type="search" id="chatSearchInput" placeholder="नाम या @ID से लोग खोजें...">
+          </div>
+
+          <div class="new-chat-drawer hidden" id="newChatDrawer">
+            <div class="new-chat-drawer-title">@ID या Email से नई चैट खोलें</div>
             <div class="inline-row">
-              <input type="text" id="targetSearchInput" placeholder="नई चैट के लिए @ID या Email लिखें">
+              <input type="text" id="targetSearchInput" placeholder="उदाहरण: adarsh_chat या naam@mail.com">
               <button type="button" class="small-btn" id="startDmBtn">खोलें</button>
+              <button type="button" class="small-btn secondary" id="closeDrawerBtn">बंद</button>
             </div>
           </div>
 
-          <div class="section-title-row">
-            <div class="section-title">Chats</div>
+          <div class="section-header">
+            <div class="section-title">Favourite / Close Friends</div>
+            <span class="pill" id="favCountPill">0 खास</span>
+          </div>
+
+          <div class="cf-empty-hint" id="cfEmptyHint">
+            किसी भी यूज़र के आगे <strong>★</strong> दबाकर उसे <strong>Favourite / Close Friends</strong> में जोड़ें, ताकि आपके ख़ास लोग ऊपर दिखें।
+          </div>
+          <div class="close-friends-strip hidden" id="closeFriendsStrip"></div>
+
+          <div class="section-header">
+            <div class="section-title">All People</div>
             <span class="pill" id="usersCountPill">0 लोग</span>
           </div>
 
           <div class="chat-list" id="usersChatList">
             <div class="empty-msg">लोगों की सूची लोड हो रही है...</div>
           </div>
+
+          <button type="button" class="fab-btn" id="openNewChatBtn" title="नई चैट">+</button>
         </section>
 
         <!-- Active Chat Screen (1-on-1 DM or Global Room) -->
@@ -437,7 +630,7 @@
               <div class="chat-header-title" id="roomTitle">ChatZone Global Room</div>
               <div class="chat-header-sub" id="roomSubtext">Real-Time Messaging</div>
             </div>
-            <span class="pill" id="roomPill">Global</span>
+            <button type="button" class="fav-btn hidden" id="headerFavBtn">☆</button>
           </div>
 
           <div class="messages-box" id="messagesBox">
@@ -450,7 +643,7 @@
           </form>
         </section>
 
-        <!-- Tab 3: Profile -->
+        <!-- Tab 3: Profile & Settings -->
         <section class="card hidden" id="profileTab">
           <div class="profile-header-card">
             <div class="avatar profile-avatar" id="profileAvatar">A</div>
@@ -462,7 +655,7 @@
           </div>
 
           <label for="displayNameInput">प्रोफ़ाइल नाम</label>
-          <div class="inline-row" style="margin-bottom: 10px;">
+          <div class="inline-row" style="margin-bottom: 12px;">
             <input type="text" id="displayNameInput" placeholder="अपना नाम लिखें (जैसे: आदर्श)">
             <button type="button" class="small-btn secondary" id="saveNameBtn">नाम सेव</button>
           </div>
@@ -471,6 +664,15 @@
           <div class="inline-row" style="margin-bottom: 14px;">
             <input type="text" id="usernameInput" placeholder="अपनी ID लिखें (जैसे: adarsh_chat)">
             <button type="button" class="small-btn secondary" id="saveIdBtn">ID सेव</button>
+          </div>
+
+          <h3>चैट प्राइवेसी सेटिंग</h3>
+          <div class="setting-box">
+            <div>
+              <div class="setting-title">Seen होते ही मैसेज Delete करें</div>
+              <div class="setting-desc">चालू होने पर आपके भेजे मैसेज सामने वाले द्वारा पढ़े जाने के कुछ सेकंड बाद हट जाएंगे।</div>
+            </div>
+            <button type="button" class="toggle-btn secondary" id="autoDeleteToggleBtn">OFF</button>
           </div>
 
           <button type="button" class="danger" id="logoutBtn">लॉगआउट करें</button>
@@ -514,583 +716,4 @@
     const activeChatScreen = document.getElementById("activeChatScreen");
     const profileTab = document.getElementById("profileTab");
 
-    const navChatsBtn = document.getElementById("navChatsBtn");
-    const navGlobalBtn = document.getElementById("navGlobalBtn");
-    const navProfileBtn = document.getElementById("navProfileBtn");
-    const backToChatsBtn = document.getElementById("backToChatsBtn");
-
-    const emailInput = document.getElementById("emailInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const registerBtn = document.getElementById("registerBtn");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const statusMsg = document.getElementById("statusMsg");
-
-    const profileAvatar = document.getElementById("profileAvatar");
-    const currentUserName = document.getElementById("currentUserName");
-    const currentUserHandle = document.getElementById("currentUserHandle");
-    const currentUserEmail = document.getElementById("currentUserEmail");
-    const displayNameInput = document.getElementById("displayNameInput");
-    const saveNameBtn = document.getElementById("saveNameBtn");
-    const usernameInput = document.getElementById("usernameInput");
-    const saveIdBtn = document.getElementById("saveIdBtn");
-
-    const targetSearchInput = document.getElementById("targetSearchInput");
-    const startDmBtn = document.getElementById("startDmBtn");
-    const usersCountPill = document.getElementById("usersCountPill");
-    const usersChatList = document.getElementById("usersChatList");
-
-    const chatHeaderAvatar = document.getElementById("chatHeaderAvatar");
-    const roomTitle = document.getElementById("roomTitle");
-    const roomSubtext = document.getElementById("roomSubtext");
-    const roomPill = document.getElementById("roomPill");
-    const messagesBox = document.getElementById("messagesBox");
-    const messageForm = document.getElementById("messageForm");
-    const messageInput = document.getElementById("messageInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const chatStatus = document.getElementById("chatStatus");
-
-    let currentUser = null;
-    let currentHandle = "";
-    let unsubscribeMessages = null;
-    let unsubscribeUsers = null;
-    let activeMode = "global";
-    let activeDmPartner = null;
-    let usersMap = new Map();
-
-    function getInitial(label) {
-      const clean = (label || "U").trim();
-      return clean ? clean.charAt(0).toUpperCase() : "U";
-    }
-
-    function cleanHandle(raw) {
-      return (raw || "")
-        .trim()
-        .toLowerCase()
-        .replace(/^@+/, "")
-        .replace(/[^a-z0-9_]/g, "");
-    }
-
-    function getDefaultHandle(user) {
-      if (!user || !user.email) return "user";
-      const base = cleanHandle(user.email.split("@")[0]);
-      return base || ("user_" + user.uid.slice(0, 5).toLowerCase());
-    }
-
-    function getUserDisplayLabel(user) {
-      if (!user) return "यूज़र";
-      if (user.displayName && user.displayName.trim()) return user.displayName.trim();
-      if (user.email) return user.email.split("@")[0];
-      return "यूज़र";
-    }
-
-    function formatPartnerLabel(partner) {
-      const name = partner.name || (partner.email ? partner.email.split("@")[0] : "User");
-      const handle = partner.handle ? "@" + partner.handle : "";
-      return handle ? `${name} (${handle})` : name;
-    }
-
-    function refreshUserHeader() {
-      if (!currentUser) return;
-      const name = getUserDisplayLabel(currentUser);
-      const handle = currentHandle || getDefaultHandle(currentUser);
-      profileAvatar.textContent = getInitial(name);
-      currentUserName.textContent = name;
-      currentUserHandle.textContent = "@" + handle;
-      currentUserEmail.textContent = currentUser.email || "";
-
-      if (!displayNameInput.value && currentUser.displayName) {
-        displayNameInput.value = currentUser.displayName;
-      }
-      if (!usernameInput.value) {
-        usernameInput.value = handle;
-      }
-    }
-
-    function setNavActive(btn) {
-      [navChatsBtn, navGlobalBtn, navProfileBtn].forEach((b) => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function showChatsListScreen() {
-      chatsListTab.classList.remove("hidden");
-      activeChatScreen.classList.add("hidden");
-      profileTab.classList.add("hidden");
-      setNavActive(navChatsBtn);
-      showChatStatus("");
-    }
-
-    function showProfileScreen() {
-      chatsListTab.classList.add("hidden");
-      activeChatScreen.classList.add("hidden");
-      profileTab.classList.remove("hidden");
-      setNavActive(navProfileBtn);
-      showChatStatus("");
-    }
-
-    function showStatus(msg, isError = false) {
-      statusMsg.textContent = msg;
-      statusMsg.style.color = isError ? "#FCA5A5" : "#86EFAC";
-    }
-
-    function showChatStatus(msg, isError = false) {
-      chatStatus.textContent = msg;
-      chatStatus.style.color = isError ? "#FCA5A5" : "#86EFAC";
-    }
-
-    function friendlyError(err) {
-      const code = err?.code || "";
-      if (code === "auth/email-already-in-use") return "यह Email पहले से रजिस्टर्ड है। लॉगिन करके देखें।";
-      if (code === "auth/invalid-email") return "कृपया सही Email पता लिखें।";
-      if (code === "auth/weak-password") return "Password कम से कम 6 अक्षरों का होना चाहिए।";
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-        return "Email या Password गलत है।";
-      }
-      if (code === "permission-denied") {
-        return "Firestore अनुमति नहीं मिली। कृपया Rules जांचें।";
-      }
-      return "कुछ गड़बड़ी हुई: " + (err?.message || "दोबारा कोशिश करें");
-    }
-
-    function formatTime(ts) {
-      if (!ts || !ts.toDate) return "अभी";
-      return ts.toDate().toLocaleTimeString("hi-IN", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    function getDmChatId(uidA, uidB) {
-      return [uidA, uidB].sort().join("_");
-    }
-
-    function getMessagesCollectionRef() {
-      if (activeMode === "dm" && currentUser && activeDmPartner?.uid) {
-        const chatId = getDmChatId(currentUser.uid, activeDmPartner.uid);
-        return db.collection("chats").doc(chatId).collection("messages");
-      }
-      return db.collection("messages");
-    }
-
-    async function loadOrInitUserProfile(user) {
-      if (!user) return;
-      const fallbackHandle = getDefaultHandle(user);
-      try {
-        const docRef = db.collection("users").doc(user.uid);
-        const snap = await docRef.get();
-        const existing = snap.exists ? snap.data() : {};
-        currentHandle = cleanHandle(existing?.handle) || fallbackHandle;
-
-        await docRef.set(
-          {
-            uid: user.uid,
-            email: (user.email || "").toLowerCase(),
-            name: getUserDisplayLabel(user),
-            handle: currentHandle,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-      } catch (_) {
-        currentHandle = fallbackHandle;
-      }
-      refreshUserHeader();
-    }
-
-    function renderUsersChatList() {
-      usersChatList.innerHTML = "";
-      if (!currentUser) return;
-
-      const others = [];
-      usersMap.forEach((u) => {
-        if (u.uid !== currentUser.uid) others.push(u);
-      });
-
-      usersCountPill.textContent = `${others.length} लोग`;
-
-      if (!others.length) {
-        usersChatList.innerHTML = '<div class="empty-msg">अभी कोई दूसरा यूज़र ऑनलाइन/रजिस्टर्ड नहीं दिखा है।</div>';
-        return;
-      }
-
-      others.forEach((u) => {
-        const name = u.name || (u.email ? u.email.split("@")[0] : "User");
-        const handleText = u.handle ? `@${u.handle}` : (u.email || "");
-
-        const row = document.createElement("div");
-        row.className = "chat-row";
-
-        const av = document.createElement("div");
-        av.className = "avatar";
-        av.textContent = getInitial(name);
-
-        const info = document.createElement("div");
-        info.className = "chat-row-info";
-
-        const nm = document.createElement("div");
-        nm.className = "chat-row-name";
-        nm.textContent = name;
-
-        const sb = document.createElement("div");
-        sb.className = "chat-row-sub";
-        sb.textContent = handleText;
-
-        info.appendChild(nm);
-        info.appendChild(sb);
-
-        row.appendChild(av);
-        row.appendChild(info);
-
-        row.addEventListener("click", () => {
-          openPrivateChatWithUser(u);
-        });
-
-        usersChatList.appendChild(row);
-      });
-    }
-
-    function startListeningUsers() {
-      if (unsubscribeUsers) {
-        unsubscribeUsers();
-        unsubscribeUsers = null;
-      }
-      unsubscribeUsers = db.collection("users").onSnapshot((snapshot) => {
-        usersMap.clear();
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data?.uid) usersMap.set(data.uid, data);
-        });
-        renderUsersChatList();
-      });
-    }
-
-    function startListeningMessages() {
-      if (unsubscribeMessages) {
-        unsubscribeMessages();
-        unsubscribeMessages = null;
-      }
-
-      const q = getMessagesCollectionRef().orderBy("createdAt", "asc");
-
-      unsubscribeMessages = q.onSnapshot(
-        (snapshot) => {
-          messagesBox.innerHTML = "";
-          if (snapshot.empty) {
-            messagesBox.innerHTML =
-              activeMode === "dm"
-                ? '<div class="empty-msg">इस प्राइवेट चैट में अभी कोई मैसेज नहीं है।</div>'
-                : '<div class="empty-msg">अभी कोई मैसेज नहीं है। पहला मैसेज भेजकर शुरुआत करें!</div>';
-            return;
-          }
-
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            const isMine = currentUser && data.senderUid === currentUser.uid;
-
-            const item = document.createElement("div");
-            item.className = "msg-item" + (isMine ? " mine" : "");
-
-            const sender = document.createElement("div");
-            sender.className = "msg-sender";
-            const senderLabel = data.senderHandle
-              ? `${data.senderName || data.senderEmail || "User"} (@${data.senderHandle})`
-              : (data.senderName || data.senderEmail || "User");
-            sender.textContent = isMine ? "आप" : senderLabel;
-
-            const text = document.createElement("div");
-            text.textContent = data.text || "";
-
-            const time = document.createElement("div");
-            time.className = "msg-time";
-            time.textContent = formatTime(data.createdAt);
-
-            item.appendChild(sender);
-            item.appendChild(text);
-            item.appendChild(time);
-            messagesBox.appendChild(item);
-          });
-
-          messagesBox.scrollTop = messagesBox.scrollHeight;
-        },
-        (err) => {
-          messagesBox.innerHTML = '<div class="empty-msg">मैसेज लोड करने में समस्या आई।</div>';
-          showChatStatus(friendlyError(err), true);
-        }
-      );
-    }
-
-    function openGlobalRoomScreen() {
-      activeMode = "global";
-      activeDmPartner = null;
-      chatsListTab.classList.add("hidden");
-      profileTab.classList.add("hidden");
-      activeChatScreen.classList.remove("hidden");
-      backToChatsBtn.classList.add("hidden");
-      setNavActive(navGlobalBtn);
-
-      chatHeaderAvatar.textContent = "G";
-      roomTitle.textContent = "ChatZone Global Room";
-      roomSubtext.textContent = "सभी जुड़े हुए सदस्यों के साथ लाइव चैट";
-      roomPill.textContent = "Global";
-      showChatStatus("");
-      startListeningMessages();
-    }
-
-    function openPrivateChatWithUser(partnerObj) {
-      if (!currentUser) return;
-      if (partnerObj.uid === currentUser.uid) {
-        showChatStatus("आप खुद से प्राइवेट चैट नहीं कर सकते। किसी दूसरे यूज़र को चुनें।", true);
-        return;
-      }
-      activeMode = "dm";
-      activeDmPartner = partnerObj;
-
-      chatsListTab.classList.add("hidden");
-      profileTab.classList.add("hidden");
-      activeChatScreen.classList.remove("hidden");
-      backToChatsBtn.classList.remove("hidden");
-      setNavActive(navChatsBtn);
-
-      const name = partnerObj.name || (partnerObj.email ? partnerObj.email.split("@")[0] : "User");
-      chatHeaderAvatar.textContent = getInitial(name);
-      roomTitle.textContent = name;
-      roomSubtext.textContent = partnerObj.handle ? `@${partnerObj.handle}` : (partnerObj.email || "1-on-1 DM");
-      roomPill.textContent = "1-on-1 DM";
-      showChatStatus("");
-      startListeningMessages();
-    }
-
-    navChatsBtn.addEventListener("click", showChatsListScreen);
-    navGlobalBtn.addEventListener("click", openGlobalRoomScreen);
-    navProfileBtn.addEventListener("click", showProfileScreen);
-    backToChatsBtn.addEventListener("click", showChatsListScreen);
-
-    startDmBtn.addEventListener("click", () => {
-      const rawQuery = targetSearchInput.value.trim().toLowerCase();
-      if (!rawQuery) {
-        showChatStatus("कृपया दूसरे यूज़र की @ID या Email लिखें।", true);
-        return;
-      }
-
-      const normalizedHandle = cleanHandle(rawQuery);
-      let found = null;
-
-      usersMap.forEach((u) => {
-        const uEmail = (u.email || "").toLowerCase();
-        const uHandle = cleanHandle(u.handle);
-        if (uEmail === rawQuery || (normalizedHandle && uHandle === normalizedHandle)) {
-          found = u;
-        }
-      });
-
-      if (!found) {
-        showChatStatus("यह @ID या Email अभी यूज़र्स लिस्ट में नहीं मिला। पहले उस यूज़र का लॉगिन होना ज़रूरी है।", true);
-        return;
-      }
-
-      openPrivateChatWithUser(found);
-    });
-
-    saveNameBtn.addEventListener("click", async () => {
-      if (!currentUser) return;
-      const newName = displayNameInput.value.trim();
-      if (!newName) {
-        showChatStatus("कृपया अपना नाम लिखें।", true);
-        return;
-      }
-      saveNameBtn.disabled = true;
-      try {
-        await currentUser.updateProfile({ displayName: newName });
-        await db.collection("users").doc(currentUser.uid).set(
-          {
-            name: newName,
-            handle: currentHandle || getDefaultHandle(currentUser),
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        refreshUserHeader();
-        renderUsersChatList();
-        showChatStatus("नाम सेव हो गया!");
-      } catch (err) {
-        showChatStatus(friendlyError(err), true);
-      } finally {
-        saveNameBtn.disabled = false;
-      }
-    });
-
-    saveIdBtn.addEventListener("click", async () => {
-      if (!currentUser) return;
-      const desired = cleanHandle(usernameInput.value);
-      if (desired.length < 3) {
-        showChatStatus("ID कम से कम 3 अक्षरों की रखें (केवल a-z, 0-9 और _ इस्तेमाल करें)।", true);
-        return;
-      }
-
-      saveIdBtn.disabled = true;
-      try {
-        const snap = await db.collection("users").where("handle", "==", desired).get();
-        let takenByOther = false;
-        snap.forEach((docSnap) => {
-          if (docSnap.id !== currentUser.uid) {
-            takenByOther = true;
-          }
-        });
-
-        if (takenByOther) {
-          showChatStatus(`@${desired} पहले से किसी और ने ली है। दूसरी ID चुनें।`, true);
-          return;
-        }
-
-        currentHandle = desired;
-        usernameInput.value = desired;
-        await db.collection("users").doc(currentUser.uid).set(
-          {
-            uid: currentUser.uid,
-            email: (currentUser.email || "").toLowerCase(),
-            name: getUserDisplayLabel(currentUser),
-            handle: currentHandle,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        refreshUserHeader();
-        renderUsersChatList();
-        showChatStatus(`आपकी ID @${currentHandle} सेव हो गई!`);
-      } catch (err) {
-        showChatStatus(friendlyError(err), true);
-      } finally {
-        saveIdBtn.disabled = false;
-      }
-    });
-
-    registerBtn.addEventListener("click", async () => {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      if (!email || !password) {
-        showStatus("कृपया Email और Password दोनों भरें।", true);
-        return;
-      }
-      registerBtn.disabled = true;
-      showStatus("खाता बनाया जा रहा है...");
-      try {
-        const cred = await auth.createUserWithEmailAndPassword(email, password);
-        await loadOrInitUserProfile(cred.user);
-        showStatus("खाता सफलतापूर्वक बन गया!");
-      } catch (err) {
-        showStatus(friendlyError(err), true);
-      } finally {
-        registerBtn.disabled = false;
-      }
-    });
-
-    loginBtn.addEventListener("click", async () => {
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-      if (!email || !password) {
-        showStatus("कृपया Email और Password दोनों भरें।", true);
-        return;
-      }
-      loginBtn.disabled = true;
-      showStatus("लॉगिन किया जा रहा है...");
-      try {
-        const cred = await auth.signInWithEmailAndPassword(email, password);
-        await loadOrInitUserProfile(cred.user);
-        showStatus("सफलतापूर्वक लॉगिन हो गया!");
-      } catch (err) {
-        showStatus(friendlyError(err), true);
-      } finally {
-        loginBtn.disabled = false;
-      }
-    });
-
-    logoutBtn.addEventListener("click", async () => {
-      logoutBtn.disabled = true;
-      try {
-        if (unsubscribeMessages) {
-          unsubscribeMessages();
-          unsubscribeMessages = null;
-        }
-        if (unsubscribeUsers) {
-          unsubscribeUsers();
-          unsubscribeUsers = null;
-        }
-        activeDmPartner = null;
-        currentHandle = "";
-        await auth.signOut();
-        emailInput.value = "";
-        passwordInput.value = "";
-        displayNameInput.value = "";
-        usernameInput.value = "";
-        targetSearchInput.value = "";
-        showStatus("आप लॉगआउट हो गए हैं।");
-      } catch (err) {
-        showStatus(friendlyError(err), true);
-      } finally {
-        logoutBtn.disabled = false;
-      }
-    });
-
-    messageForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = messageInput.value.trim();
-      if (!text || !currentUser) return;
-
-      if (activeMode === "dm" && !activeDmPartner) {
-        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र को चुनें।", true);
-        return;
-      }
-
-      sendBtn.disabled = true;
-      showChatStatus("");
-      try {
-        const payload = {
-          text,
-          senderUid: currentUser.uid,
-          senderName: getUserDisplayLabel(currentUser),
-          senderHandle: currentHandle || getDefaultHandle(currentUser),
-          senderEmail: currentUser.email || "Logged in user",
-          createdAt: serverTimestamp()
-        };
-        if (activeMode === "dm" && activeDmPartner) {
-          payload.recipientUid = activeDmPartner.uid;
-          payload.recipientHandle = activeDmPartner.handle || "";
-          payload.recipientEmail = activeDmPartner.email || "";
-        }
-
-        await getMessagesCollectionRef().add(payload);
-        messageInput.value = "";
-        messageInput.focus();
-      } catch (err) {
-        showChatStatus(friendlyError(err), true);
-      } finally {
-        sendBtn.disabled = false;
-      }
-    });
-
-    auth.onAuthStateChanged(async (user) => {
-      currentUser = user;
-      if (user) {
-        authSection.classList.add("hidden");
-        mainAppView.classList.remove("hidden");
-        bottomNav.classList.remove("hidden");
-        await loadOrInitUserProfile(user);
-        startListeningUsers();
-        showChatsListScreen();
-      } else {
-        if (unsubscribeMessages) {
-          unsubscribeMessages();
-          unsubscribeMessages = null;
-        }
-        if (unsubscribeUsers) {
-          unsubscribeUsers();
-          unsubscribeUsers = null;
-        }
-        mainAppView.classList.add("hidden");
-        bottomNav.classList.add("hidden");
-        authSection.classList.remove("hidden");
-      }
-    });
-  </script>
-</body>
-</html>
+    const navChatsBtn = document.g
