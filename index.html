@@ -13,55 +13,66 @@
     }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, #1d1646 0%, #0b0f24 65%);
+      background: radial-gradient(circle at top, #1d1646 0%, #090d20 70%);
       color: #ffffff;
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
     .app {
       width: 100%;
       max-width: 440px;
-      background: rgba(18, 23, 54, 0.94);
+      min-height: calc(100vh - 24px);
+      background: #111633;
       border: 1px solid rgba(139, 92, 246, 0.28);
-      border-radius: 24px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      align-self: flex-start;
+      border-radius: 26px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    header {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      padding: 14px 16px;
+      background: rgba(20, 26, 61, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       gap: 10px;
     }
     .logo {
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 800;
       background: linear-gradient(90deg, #a78bfa, #ec4899);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .tagline {
-      font-size: 12px;
+      font-size: 11px;
       color: #c4b5fd;
-      margin-top: 2px;
+      margin-top: 1px;
     }
     .badge {
       font-size: 11px;
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(124, 58, 237, 0.25);
-      border: 1px solid rgba(167, 139, 250, 0.4);
-      color: #ddd6fe;
+      background: rgba(124, 58, 237, 0.24);
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      color: #e9d5ff;
       white-space: nowrap;
     }
+    .content-area {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
     .card {
-      background: rgba(27, 34, 78, 0.88);
+      background: #192047;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
-      padding: 15px;
+      border-radius: 20px;
+      padding: 16px;
       margin-bottom: 12px;
     }
     h2 {
@@ -84,8 +95,8 @@
       width: 100%;
       padding: 12px 13px;
       border-radius: 14px;
-      border: 1px solid rgba(167, 139, 250, 0.3);
-      background: #0e132e;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      background: #0c1026;
       color: #ffffff;
       font-size: 14px;
       margin-bottom: 10px;
@@ -110,23 +121,24 @@
       background: linear-gradient(135deg, #7c3aed, #9333ea);
     }
     button.secondary {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
-    button.active-tab {
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
     button.danger {
-      background: rgba(220, 38, 38, 0.25);
+      background: rgba(220, 38, 38, 0.24);
       border: 1px solid rgba(248, 113, 113, 0.45);
-      width: auto;
-      padding: 8px 12px;
-      font-size: 12px;
     }
     button.small-btn {
       width: auto;
       padding: 10px 13px;
       font-size: 13px;
+      white-space: nowrap;
+    }
+    button.icon-btn {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 12px;
       white-space: nowrap;
     }
     .status-msg {
@@ -137,49 +149,36 @@
       min-height: 16px;
     }
     .hidden {
-      display: none;
+      display: none !important;
     }
-    .user-box {
+    .section-title-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 10px;
     }
-    .user-name-label {
-      font-size: 14px;
+    .section-title {
+      font-size: 15px;
       font-weight: 700;
-      color: #ffffff;
     }
-    .user-handle-badge {
-      font-size: 12px;
-      color: #f9a8d4;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-    .user-email {
+    .pill {
       font-size: 11px;
-      color: #cbd5e1;
-      word-break: break-all;
-      margin-top: 2px;
+      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.24);
+      padding: 4px 9px;
+      border-radius: 999px;
     }
-    .profile-box {
-      background: rgba(14, 19, 46, 0.65);
-      border: 1px solid rgba(167, 139, 250, 0.2);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 10px;
+    .search-box {
+      background: #192047;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
     .inline-row {
       display: flex;
       gap: 8px;
       align-items: center;
-      margin-bottom: 8px;
-    }
-    .inline-row:last-child {
-      margin-bottom: 0;
     }
     .inline-row input {
       margin-bottom: 0;
@@ -187,62 +186,92 @@
       padding: 10px 12px;
       font-size: 13px;
     }
-    .mode-tabs {
+    .chat-list {
       display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin-bottom: 10px;
     }
-    .mode-tabs button {
-      padding: 9px 10px;
-      font-size: 12px;
-    }
-    .dm-panel {
-      background: rgba(14, 19, 46, 0.72);
-      border: 1px solid rgba(167, 139, 250, 0.2);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-    .users-chips {
+    .chat-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .user-chip {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 11px;
-      border-radius: 999px;
-      background: rgba(124, 58, 237, 0.25);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-    }
-    .pill {
-      font-size: 11px;
-      color: #c4b5fd;
-      background: rgba(139, 92, 246, 0.2);
-      padding: 4px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .room-header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: #192047;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
     }
-    .room-title {
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .chat-row-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-row-name {
       font-size: 14px;
       font-weight: 700;
-      word-break: break-word;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-row-sub {
+      font-size: 12px;
+      color: #f9a8d4;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-screen {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .chat-header-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-header-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-header-sub {
+      font-size: 11px;
+      color: #c4b5fd;
+      margin-top: 1px;
     }
     .messages-box {
-      height: 260px;
+      flex: 1;
+      min-height: 300px;
+      max-height: 420px;
       overflow-y: auto;
-      background: rgba(10, 14, 34, 0.88);
+      background: #0b0f24;
       border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -250,13 +279,13 @@
       margin-bottom: 10px;
     }
     .msg-item {
-      max-width: 85%;
+      max-width: 84%;
       padding: 9px 12px;
-      border-radius: 14px;
+      border-radius: 15px;
       font-size: 14px;
       line-height: 1.35;
       word-break: break-word;
-      background: rgba(39, 49, 105, 0.88);
+      background: #232d63;
       border: 1px solid rgba(255, 255, 255, 0.06);
       align-self: flex-start;
     }
@@ -267,7 +296,7 @@
     }
     .msg-sender {
       font-size: 11px;
-      color: #ddd6fe;
+      color: #e9d5ff;
       margin-bottom: 2px;
       font-weight: 600;
     }
@@ -299,11 +328,58 @@
       padding: 12px 15px;
       white-space: nowrap;
     }
+    .profile-header-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .profile-avatar {
+      width: 52px;
+      height: 52px;
+      font-size: 20px;
+    }
+    .profile-name {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .profile-handle {
+      font-size: 12px;
+      color: #f9a8d4;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .profile-email {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      background: rgba(20, 26, 61, 0.98);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-btn {
+      padding: 9px 6px;
+      font-size: 12px;
+      border-radius: 12px;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
+    <header class="top-bar">
       <div>
         <div class="logo">ChatZone</div>
         <div class="tagline">Connect • Chat • Share</div>
@@ -311,74 +387,104 @@
       <div class="badge" id="connBadge">ChatZone Live</div>
     </header>
 
-    <section class="card" id="authSection">
-      <h2>खाता बनाएँ या लॉगिन करें</h2>
-      <p class="subtext">Email और Password डालकर नया खाता बनाएँ या पहले से बने खाते में लॉगिन करें।</p>
+    <main class="content-area">
+      <!-- Auth View -->
+      <section class="card" id="authSection">
+        <h2>खाता बनाएँ या लॉगिन करें</h2>
+        <p class="subtext">Email और Password डालकर नया खाता बनाएँ या पहले से बने खाते में लॉगिन करें।</p>
 
-      <label for="emailInput">Email पता</label>
-      <input type="email" id="emailInput" placeholder="naam@example.com" autocomplete="email">
+        <label for="emailInput">Email पता</label>
+        <input type="email" id="emailInput" placeholder="naam@example.com" autocomplete="email">
 
-      <label for="passwordInput">Password (कम से कम 6 अक्षर)</label>
-      <input type="password" id="passwordInput" placeholder="••••••" autocomplete="current-password">
+        <label for="passwordInput">Password (कम से कम 6 अक्षर)</label>
+        <input type="password" id="passwordInput" placeholder="••••••" autocomplete="current-password">
 
-      <div class="btn-row">
-        <button type="button" id="registerBtn">नया खाता बनाएँ</button>
-        <button type="button" class="secondary" id="loginBtn">लॉगिन</button>
-      </div>
-
-      <div class="status-msg" id="statusMsg"></div>
-    </section>
-
-    <section class="card hidden" id="homeSection">
-      <div class="user-box">
-        <div>
-          <div class="user-name-label" id="currentUserName">यूज़र</div>
-          <div class="user-handle-badge" id="currentUserHandle">@id</div>
-          <div class="user-email" id="currentUserEmail"></div>
+        <div class="btn-row">
+          <button type="button" id="registerBtn">नया खाता बनाएँ</button>
+          <button type="button" class="secondary" id="loginBtn">लॉगिन</button>
         </div>
-        <button type="button" class="danger" id="logoutBtn">लॉगआउट</button>
+
+        <div class="status-msg" id="statusMsg"></div>
+      </section>
+
+      <!-- Authenticated Main App -->
+      <div class="hidden" id="mainAppView" style="display: flex; flex-direction: column; flex: 1;">
+        <!-- Tab 1: Chats List -->
+        <section id="chatsListTab">
+          <div class="search-box">
+            <div class="inline-row">
+              <input type="text" id="targetSearchInput" placeholder="नई चैट के लिए @ID या Email लिखें">
+              <button type="button" class="small-btn" id="startDmBtn">खोलें</button>
+            </div>
+          </div>
+
+          <div class="section-title-row">
+            <div class="section-title">Chats</div>
+            <span class="pill" id="usersCountPill">0 लोग</span>
+          </div>
+
+          <div class="chat-list" id="usersChatList">
+            <div class="empty-msg">लोगों की सूची लोड हो रही है...</div>
+          </div>
+        </section>
+
+        <!-- Active Chat Screen (1-on-1 DM or Global Room) -->
+        <section class="chat-screen hidden" id="activeChatScreen">
+          <div class="chat-header">
+            <button type="button" class="icon-btn secondary hidden" id="backToChatsBtn">← Chats</button>
+            <div class="avatar" id="chatHeaderAvatar">C</div>
+            <div class="chat-header-meta">
+              <div class="chat-header-title" id="roomTitle">ChatZone Global Room</div>
+              <div class="chat-header-sub" id="roomSubtext">Real-Time Messaging</div>
+            </div>
+            <span class="pill" id="roomPill">Global</span>
+          </div>
+
+          <div class="messages-box" id="messagesBox">
+            <div class="empty-msg">मैसेज लोड हो रहे हैं...</div>
+          </div>
+
+          <form class="send-row" id="messageForm">
+            <input type="text" id="messageInput" placeholder="मैसेज लिखें..." autocomplete="off">
+            <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
+          </form>
+        </section>
+
+        <!-- Tab 3: Profile -->
+        <section class="card hidden" id="profileTab">
+          <div class="profile-header-card">
+            <div class="avatar profile-avatar" id="profileAvatar">A</div>
+            <div>
+              <div class="profile-name" id="currentUserName">यूज़र</div>
+              <div class="profile-handle" id="currentUserHandle">@id</div>
+              <div class="profile-email" id="currentUserEmail"></div>
+            </div>
+          </div>
+
+          <label for="displayNameInput">प्रोफ़ाइल नाम</label>
+          <div class="inline-row" style="margin-bottom: 10px;">
+            <input type="text" id="displayNameInput" placeholder="अपना नाम लिखें (जैसे: आदर्श)">
+            <button type="button" class="small-btn secondary" id="saveNameBtn">नाम सेव</button>
+          </div>
+
+          <label for="usernameInput">यूनिक @ID</label>
+          <div class="inline-row" style="margin-bottom: 14px;">
+            <input type="text" id="usernameInput" placeholder="अपनी ID लिखें (जैसे: adarsh_chat)">
+            <button type="button" class="small-btn secondary" id="saveIdBtn">ID सेव</button>
+          </div>
+
+          <button type="button" class="danger" id="logoutBtn">लॉगआउट करें</button>
+        </section>
+
+        <div class="status-msg" id="chatStatus"></div>
       </div>
+    </main>
 
-      <div class="profile-box">
-        <div class="inline-row">
-          <input type="text" id="displayNameInput" placeholder="अपना नाम लिखें (जैसे: आदर्श)">
-          <button type="button" class="small-btn secondary" id="saveNameBtn">नाम सेव</button>
-        </div>
-        <div class="inline-row">
-          <input type="text" id="usernameInput" placeholder="अपनी ID लिखें (जैसे: adarsh_chat)">
-          <button type="button" class="small-btn secondary" id="saveIdBtn">ID सेव</button>
-        </div>
-      </div>
-
-      <div class="mode-tabs">
-        <button type="button" id="globalTabBtn" class="active-tab">Global Room</button>
-        <button type="button" id="dmTabBtn" class="secondary">Private 1-on-1</button>
-      </div>
-
-      <div class="dm-panel hidden" id="dmPanel">
-        <div class="inline-row" style="margin-bottom: 4px;">
-          <input type="text" id="targetSearchInput" placeholder="जिससे बात करनी है उसकी @ID या Email लिखें">
-          <button type="button" class="small-btn" id="startDmBtn">चैट खोलें</button>
-        </div>
-        <div class="users-chips" id="knownUsersChips"></div>
-      </div>
-
-      <div class="room-header">
-        <div class="room-title" id="roomTitle">ChatZone Global Room</div>
-        <span class="pill" id="roomPill">Real-Time</span>
-      </div>
-
-      <div class="messages-box" id="messagesBox">
-        <div class="empty-msg">मैसेज लोड हो रहे हैं...</div>
-      </div>
-
-      <form class="send-row" id="messageForm">
-        <input type="text" id="messageInput" placeholder="मैसेज लिखें..." autocomplete="off">
-        <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
-      </form>
-
-      <div class="status-msg" id="chatStatus"></div>
-    </section>
+    <nav class="bottom-nav hidden" id="bottomNav">
+      <button type="button" class="nav-btn active" id="navChatsBtn">Chats</button>
+      <button type="button" class="nav-btn" id="navGlobalBtn">Global</button>
+      <button type="button" class="nav-btn" id="navProfileBtn">Profile</button>
+    </nav>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
@@ -401,13 +507,26 @@
     const serverTimestamp = firebase.firestore.FieldValue.serverTimestamp;
 
     const authSection = document.getElementById("authSection");
-    const homeSection = document.getElementById("homeSection");
+    const mainAppView = document.getElementById("mainAppView");
+    const bottomNav = document.getElementById("bottomNav");
+
+    const chatsListTab = document.getElementById("chatsListTab");
+    const activeChatScreen = document.getElementById("activeChatScreen");
+    const profileTab = document.getElementById("profileTab");
+
+    const navChatsBtn = document.getElementById("navChatsBtn");
+    const navGlobalBtn = document.getElementById("navGlobalBtn");
+    const navProfileBtn = document.getElementById("navProfileBtn");
+    const backToChatsBtn = document.getElementById("backToChatsBtn");
+
     const emailInput = document.getElementById("emailInput");
     const passwordInput = document.getElementById("passwordInput");
     const registerBtn = document.getElementById("registerBtn");
     const loginBtn = document.getElementById("loginBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const statusMsg = document.getElementById("statusMsg");
+
+    const profileAvatar = document.getElementById("profileAvatar");
     const currentUserName = document.getElementById("currentUserName");
     const currentUserHandle = document.getElementById("currentUserHandle");
     const currentUserEmail = document.getElementById("currentUserEmail");
@@ -416,14 +535,14 @@
     const usernameInput = document.getElementById("usernameInput");
     const saveIdBtn = document.getElementById("saveIdBtn");
 
-    const globalTabBtn = document.getElementById("globalTabBtn");
-    const dmTabBtn = document.getElementById("dmTabBtn");
-    const dmPanel = document.getElementById("dmPanel");
     const targetSearchInput = document.getElementById("targetSearchInput");
     const startDmBtn = document.getElementById("startDmBtn");
-    const knownUsersChips = document.getElementById("knownUsersChips");
+    const usersCountPill = document.getElementById("usersCountPill");
+    const usersChatList = document.getElementById("usersChatList");
 
+    const chatHeaderAvatar = document.getElementById("chatHeaderAvatar");
     const roomTitle = document.getElementById("roomTitle");
+    const roomSubtext = document.getElementById("roomSubtext");
     const roomPill = document.getElementById("roomPill");
     const messagesBox = document.getElementById("messagesBox");
     const messageForm = document.getElementById("messageForm");
@@ -438,6 +557,11 @@
     let activeMode = "global";
     let activeDmPartner = null;
     let usersMap = new Map();
+
+    function getInitial(label) {
+      const clean = (label || "U").trim();
+      return clean ? clean.charAt(0).toUpperCase() : "U";
+    }
 
     function cleanHandle(raw) {
       return (raw || "")
@@ -470,6 +594,7 @@
       if (!currentUser) return;
       const name = getUserDisplayLabel(currentUser);
       const handle = currentHandle || getDefaultHandle(currentUser);
+      profileAvatar.textContent = getInitial(name);
       currentUserName.textContent = name;
       currentUserHandle.textContent = "@" + handle;
       currentUserEmail.textContent = currentUser.email || "";
@@ -480,6 +605,27 @@
       if (!usernameInput.value) {
         usernameInput.value = handle;
       }
+    }
+
+    function setNavActive(btn) {
+      [navChatsBtn, navGlobalBtn, navProfileBtn].forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function showChatsListScreen() {
+      chatsListTab.classList.remove("hidden");
+      activeChatScreen.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      setNavActive(navChatsBtn);
+      showChatStatus("");
+    }
+
+    function showProfileScreen() {
+      chatsListTab.classList.add("hidden");
+      activeChatScreen.classList.add("hidden");
+      profileTab.classList.remove("hidden");
+      setNavActive(navProfileBtn);
+      showChatStatus("");
     }
 
     function showStatus(msg, isError = false) {
@@ -551,21 +697,55 @@
       refreshUserHeader();
     }
 
-    function renderKnownUsersChips() {
-      knownUsersChips.innerHTML = "";
+    function renderUsersChatList() {
+      usersChatList.innerHTML = "";
       if (!currentUser) return;
 
+      const others = [];
       usersMap.forEach((u) => {
-        if (u.uid === currentUser.uid) return;
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "user-chip";
+        if (u.uid !== currentUser.uid) others.push(u);
+      });
+
+      usersCountPill.textContent = `${others.length} लोग`;
+
+      if (!others.length) {
+        usersChatList.innerHTML = '<div class="empty-msg">अभी कोई दूसरा यूज़र ऑनलाइन/रजिस्टर्ड नहीं दिखा है।</div>';
+        return;
+      }
+
+      others.forEach((u) => {
         const name = u.name || (u.email ? u.email.split("@")[0] : "User");
-        chip.textContent = u.handle ? `${name} (@${u.handle})` : name;
-        chip.addEventListener("click", () => {
+        const handleText = u.handle ? `@${u.handle}` : (u.email || "");
+
+        const row = document.createElement("div");
+        row.className = "chat-row";
+
+        const av = document.createElement("div");
+        av.className = "avatar";
+        av.textContent = getInitial(name);
+
+        const info = document.createElement("div");
+        info.className = "chat-row-info";
+
+        const nm = document.createElement("div");
+        nm.className = "chat-row-name";
+        nm.textContent = name;
+
+        const sb = document.createElement("div");
+        sb.className = "chat-row-sub";
+        sb.textContent = handleText;
+
+        info.appendChild(nm);
+        info.appendChild(sb);
+
+        row.appendChild(av);
+        row.appendChild(info);
+
+        row.addEventListener("click", () => {
           openPrivateChatWithUser(u);
         });
-        knownUsersChips.appendChild(chip);
+
+        usersChatList.appendChild(row);
       });
     }
 
@@ -580,7 +760,7 @@
           const data = docSnap.data();
           if (data?.uid) usersMap.set(data.uid, data);
         });
-        renderKnownUsersChips();
+        renderUsersChatList();
       });
     }
 
@@ -639,50 +819,51 @@
       );
     }
 
-    function switchToGlobalRoom() {
+    function openGlobalRoomScreen() {
       activeMode = "global";
       activeDmPartner = null;
-      globalTabBtn.classList.remove("secondary");
-      globalTabBtn.classList.add("active-tab");
-      dmTabBtn.classList.remove("active-tab");
-      dmTabBtn.classList.add("secondary");
-      dmPanel.classList.add("hidden");
+      chatsListTab.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      activeChatScreen.classList.remove("hidden");
+      backToChatsBtn.classList.add("hidden");
+      setNavActive(navGlobalBtn);
+
+      chatHeaderAvatar.textContent = "G";
       roomTitle.textContent = "ChatZone Global Room";
+      roomSubtext.textContent = "सभी जुड़े हुए सदस्यों के साथ लाइव चैट";
       roomPill.textContent = "Global";
       showChatStatus("");
       startListeningMessages();
     }
 
-    function switchToDmModeUI() {
-      activeMode = "dm";
-      dmTabBtn.classList.remove("secondary");
-      dmTabBtn.classList.add("active-tab");
-      globalTabBtn.classList.remove("active-tab");
-      globalTabBtn.classList.add("secondary");
-      dmPanel.classList.remove("hidden");
-      roomPill.textContent = "1-on-1 DM";
-      if (!activeDmPartner) {
-        roomTitle.textContent = "Private Chat (@ID या Email चुनें)";
-        messagesBox.innerHTML = '<div class="empty-msg">ऊपर किसी यूज़र की @ID या Email डालें या चिप पर टैप करें।</div>';
-      }
-    }
-
     function openPrivateChatWithUser(partnerObj) {
       if (!currentUser) return;
       if (partnerObj.uid === currentUser.uid) {
-        showChatStatus("आप खुद से प्राइवेट चैट नहीं कर सकते। किसी दूसरे यूज़र की @ID या Email डालें।", true);
+        showChatStatus("आप खुद से प्राइवेट चैट नहीं कर सकते। किसी दूसरे यूज़र को चुनें।", true);
         return;
       }
       activeMode = "dm";
       activeDmPartner = partnerObj;
-      switchToDmModeUI();
-      roomTitle.textContent = "DM: " + formatPartnerLabel(partnerObj);
+
+      chatsListTab.classList.add("hidden");
+      profileTab.classList.add("hidden");
+      activeChatScreen.classList.remove("hidden");
+      backToChatsBtn.classList.remove("hidden");
+      setNavActive(navChatsBtn);
+
+      const name = partnerObj.name || (partnerObj.email ? partnerObj.email.split("@")[0] : "User");
+      chatHeaderAvatar.textContent = getInitial(name);
+      roomTitle.textContent = name;
+      roomSubtext.textContent = partnerObj.handle ? `@${partnerObj.handle}` : (partnerObj.email || "1-on-1 DM");
+      roomPill.textContent = "1-on-1 DM";
       showChatStatus("");
       startListeningMessages();
     }
 
-    globalTabBtn.addEventListener("click", switchToGlobalRoom);
-    dmTabBtn.addEventListener("click", switchToDmModeUI);
+    navChatsBtn.addEventListener("click", showChatsListScreen);
+    navGlobalBtn.addEventListener("click", openGlobalRoomScreen);
+    navProfileBtn.addEventListener("click", showProfileScreen);
+    backToChatsBtn.addEventListener("click", showChatsListScreen);
 
     startDmBtn.addEventListener("click", () => {
       const rawQuery = targetSearchInput.value.trim().toLowerCase();
@@ -729,6 +910,7 @@
           { merge: true }
         );
         refreshUserHeader();
+        renderUsersChatList();
         showChatStatus("नाम सेव हो गया!");
       } catch (err) {
         showChatStatus(friendlyError(err), true);
@@ -773,6 +955,7 @@
           { merge: true }
         );
         refreshUserHeader();
+        renderUsersChatList();
         showChatStatus(`आपकी ID @${currentHandle} सेव हो गई!`);
       } catch (err) {
         showChatStatus(friendlyError(err), true);
@@ -854,7 +1037,7 @@
       if (!text || !currentUser) return;
 
       if (activeMode === "dm" && !activeDmPartner) {
-        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र की @ID या Email चुनें।", true);
+        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र को चुनें।", true);
         return;
       }
 
@@ -889,14 +1072,11 @@
       currentUser = user;
       if (user) {
         authSection.classList.add("hidden");
-        homeSection.classList.remove("hidden");
+        mainAppView.classList.remove("hidden");
+        bottomNav.classList.remove("hidden");
         await loadOrInitUserProfile(user);
         startListeningUsers();
-        if (activeMode === "dm" && activeDmPartner) {
-          startListeningMessages();
-        } else {
-          switchToGlobalRoom();
-        }
+        showChatsListScreen();
       } else {
         if (unsubscribeMessages) {
           unsubscribeMessages();
@@ -906,7 +1086,8 @@
           unsubscribeUsers();
           unsubscribeUsers = null;
         }
-        homeSection.classList.add("hidden");
+        mainAppView.classList.add("hidden");
+        bottomNav.classList.add("hidden");
         authSection.classList.remove("hidden");
       }
     });
