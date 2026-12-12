@@ -153,17 +153,33 @@
       font-weight: 700;
       color: #ffffff;
     }
-    .user-email {
+    .user-handle-badge {
       font-size: 12px;
-      color: #e9d5ff;
+      color: #f9a8d4;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .user-email {
+      font-size: 11px;
+      color: #cbd5e1;
       word-break: break-all;
       margin-top: 2px;
+    }
+    .profile-box {
+      background: rgba(14, 19, 46, 0.65);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
     }
     .inline-row {
       display: flex;
       gap: 8px;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    .inline-row:last-child {
+      margin-bottom: 0;
     }
     .inline-row input {
       margin-bottom: 0;
@@ -222,7 +238,7 @@
       word-break: break-word;
     }
     .messages-box {
-      height: 270px;
+      height: 260px;
       overflow-y: auto;
       background: rgba(10, 14, 34, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.07);
@@ -317,14 +333,21 @@
       <div class="user-box">
         <div>
           <div class="user-name-label" id="currentUserName">यूज़र</div>
+          <div class="user-handle-badge" id="currentUserHandle">@id</div>
           <div class="user-email" id="currentUserEmail"></div>
         </div>
         <button type="button" class="danger" id="logoutBtn">लॉगआउट</button>
       </div>
 
-      <div class="inline-row">
-        <input type="text" id="displayNameInput" placeholder="अपना नाम लिखें (जैसे: आदर्श)">
-        <button type="button" class="small-btn secondary" id="saveNameBtn">नाम सेव</button>
+      <div class="profile-box">
+        <div class="inline-row">
+          <input type="text" id="displayNameInput" placeholder="अपना नाम लिखें (जैसे: आदर्श)">
+          <button type="button" class="small-btn secondary" id="saveNameBtn">नाम सेव</button>
+        </div>
+        <div class="inline-row">
+          <input type="text" id="usernameInput" placeholder="अपनी ID लिखें (जैसे: adarsh_chat)">
+          <button type="button" class="small-btn secondary" id="saveIdBtn">ID सेव</button>
+        </div>
       </div>
 
       <div class="mode-tabs">
@@ -334,7 +357,7 @@
 
       <div class="dm-panel hidden" id="dmPanel">
         <div class="inline-row" style="margin-bottom: 4px;">
-          <input type="email" id="targetEmailInput" placeholder="जिससे बात करनी है उसका Email">
+          <input type="text" id="targetSearchInput" placeholder="जिससे बात करनी है उसकी @ID या Email लिखें">
           <button type="button" class="small-btn" id="startDmBtn">चैट खोलें</button>
         </div>
         <div class="users-chips" id="knownUsersChips"></div>
@@ -386,14 +409,17 @@
     const logoutBtn = document.getElementById("logoutBtn");
     const statusMsg = document.getElementById("statusMsg");
     const currentUserName = document.getElementById("currentUserName");
+    const currentUserHandle = document.getElementById("currentUserHandle");
     const currentUserEmail = document.getElementById("currentUserEmail");
     const displayNameInput = document.getElementById("displayNameInput");
     const saveNameBtn = document.getElementById("saveNameBtn");
+    const usernameInput = document.getElementById("usernameInput");
+    const saveIdBtn = document.getElementById("saveIdBtn");
 
     const globalTabBtn = document.getElementById("globalTabBtn");
     const dmTabBtn = document.getElementById("dmTabBtn");
     const dmPanel = document.getElementById("dmPanel");
-    const targetEmailInput = document.getElementById("targetEmailInput");
+    const targetSearchInput = document.getElementById("targetSearchInput");
     const startDmBtn = document.getElementById("startDmBtn");
     const knownUsersChips = document.getElementById("knownUsersChips");
 
@@ -406,11 +432,26 @@
     const chatStatus = document.getElementById("chatStatus");
 
     let currentUser = null;
+    let currentHandle = "";
     let unsubscribeMessages = null;
     let unsubscribeUsers = null;
     let activeMode = "global";
     let activeDmPartner = null;
     let usersMap = new Map();
+
+    function cleanHandle(raw) {
+      return (raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9_]/g, "");
+    }
+
+    function getDefaultHandle(user) {
+      if (!user || !user.email) return "user";
+      const base = cleanHandle(user.email.split("@")[0]);
+      return base || ("user_" + user.uid.slice(0, 5).toLowerCase());
+    }
 
     function getUserDisplayLabel(user) {
       if (!user) return "यूज़र";
@@ -419,12 +460,25 @@
       return "यूज़र";
     }
 
+    function formatPartnerLabel(partner) {
+      const name = partner.name || (partner.email ? partner.email.split("@")[0] : "User");
+      const handle = partner.handle ? "@" + partner.handle : "";
+      return handle ? `${name} (${handle})` : name;
+    }
+
     function refreshUserHeader() {
       if (!currentUser) return;
-      currentUserName.textContent = getUserDisplayLabel(currentUser);
+      const name = getUserDisplayLabel(currentUser);
+      const handle = currentHandle || getDefaultHandle(currentUser);
+      currentUserName.textContent = name;
+      currentUserHandle.textContent = "@" + handle;
       currentUserEmail.textContent = currentUser.email || "";
+
       if (!displayNameInput.value && currentUser.displayName) {
         displayNameInput.value = currentUser.displayName;
+      }
+      if (!usernameInput.value) {
+        usernameInput.value = handle;
       }
     }
 
@@ -472,19 +526,29 @@
       return db.collection("messages");
     }
 
-    async function syncUserProfileDoc(user) {
+    async function loadOrInitUserProfile(user) {
       if (!user) return;
+      const fallbackHandle = getDefaultHandle(user);
       try {
-        await db.collection("users").doc(user.uid).set(
+        const docRef = db.collection("users").doc(user.uid);
+        const snap = await docRef.get();
+        const existing = snap.exists ? snap.data() : {};
+        currentHandle = cleanHandle(existing?.handle) || fallbackHandle;
+
+        await docRef.set(
           {
             uid: user.uid,
             email: (user.email || "").toLowerCase(),
             name: getUserDisplayLabel(user),
+            handle: currentHandle,
             updatedAt: serverTimestamp()
           },
           { merge: true }
         );
-      } catch (_) {}
+      } catch (_) {
+        currentHandle = fallbackHandle;
+      }
+      refreshUserHeader();
     }
 
     function renderKnownUsersChips() {
@@ -492,12 +556,12 @@
       if (!currentUser) return;
 
       usersMap.forEach((u) => {
-        if (u.uid === currentUser.uid || !u.email) return;
+        if (u.uid === currentUser.uid) return;
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "user-chip";
-        chip.textContent = u.name || u.email.split("@")[0];
-        chip.title = u.email;
+        const name = u.name || (u.email ? u.email.split("@")[0] : "User");
+        chip.textContent = u.handle ? `${name} (@${u.handle})` : name;
         chip.addEventListener("click", () => {
           openPrivateChatWithUser(u);
         });
@@ -548,7 +612,10 @@
 
             const sender = document.createElement("div");
             sender.className = "msg-sender";
-            sender.textContent = isMine ? "आप" : (data.senderName || data.senderEmail || "User");
+            const senderLabel = data.senderHandle
+              ? `${data.senderName || data.senderEmail || "User"} (@${data.senderHandle})`
+              : (data.senderName || data.senderEmail || "User");
+            sender.textContent = isMine ? "आप" : senderLabel;
 
             const text = document.createElement("div");
             text.textContent = data.text || "";
@@ -595,22 +662,21 @@
       dmPanel.classList.remove("hidden");
       roomPill.textContent = "1-on-1 DM";
       if (!activeDmPartner) {
-        roomTitle.textContent = "Private Chat (Email चुनें)";
-        messagesBox.innerHTML = '<div class="empty-msg">ऊपर किसी यूज़र का Email डालें या चिप पर टैप करें।</div>';
+        roomTitle.textContent = "Private Chat (@ID या Email चुनें)";
+        messagesBox.innerHTML = '<div class="empty-msg">ऊपर किसी यूज़र की @ID या Email डालें या चिप पर टैप करें।</div>';
       }
     }
 
     function openPrivateChatWithUser(partnerObj) {
       if (!currentUser) return;
       if (partnerObj.uid === currentUser.uid) {
-        showChatStatus("आप खुद से प्राइवेट चैट नहीं कर सकते। किसी दूसरे यूज़र का Email डालें।", true);
+        showChatStatus("आप खुद से प्राइवेट चैट नहीं कर सकते। किसी दूसरे यूज़र की @ID या Email डालें।", true);
         return;
       }
       activeMode = "dm";
       activeDmPartner = partnerObj;
       switchToDmModeUI();
-      const label = partnerObj.name || partnerObj.email;
-      roomTitle.textContent = "DM: " + label;
+      roomTitle.textContent = "DM: " + formatPartnerLabel(partnerObj);
       showChatStatus("");
       startListeningMessages();
     }
@@ -619,25 +685,25 @@
     dmTabBtn.addEventListener("click", switchToDmModeUI);
 
     startDmBtn.addEventListener("click", () => {
-      const targetEmail = targetEmailInput.value.trim().toLowerCase();
-      if (!targetEmail) {
-        showChatStatus("कृपया दूसरे यूज़र का Email लिखें।", true);
-        return;
-      }
-      if (currentUser && targetEmail === (currentUser.email || "").toLowerCase()) {
-        showChatStatus("कृपया किसी दूसरे यूज़र का Email लिखें।", true);
+      const rawQuery = targetSearchInput.value.trim().toLowerCase();
+      if (!rawQuery) {
+        showChatStatus("कृपया दूसरे यूज़र की @ID या Email लिखें।", true);
         return;
       }
 
+      const normalizedHandle = cleanHandle(rawQuery);
       let found = null;
+
       usersMap.forEach((u) => {
-        if ((u.email || "").toLowerCase() === targetEmail) {
+        const uEmail = (u.email || "").toLowerCase();
+        const uHandle = cleanHandle(u.handle);
+        if (uEmail === rawQuery || (normalizedHandle && uHandle === normalizedHandle)) {
           found = u;
         }
       });
 
       if (!found) {
-        showChatStatus("यह Email अभी यूज़र्स लिस्ट में नहीं दिखा है। पहले उस खाते से लॉगिन किया होना ज़रूरी है।", true);
+        showChatStatus("यह @ID या Email अभी यूज़र्स लिस्ट में नहीं मिला। पहले उस यूज़र का लॉगिन होना ज़रूरी है।", true);
         return;
       }
 
@@ -654,13 +720,64 @@
       saveNameBtn.disabled = true;
       try {
         await currentUser.updateProfile({ displayName: newName });
-        await syncUserProfileDoc(currentUser);
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            name: newName,
+            handle: currentHandle || getDefaultHandle(currentUser),
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
         refreshUserHeader();
         showChatStatus("नाम सेव हो गया!");
       } catch (err) {
         showChatStatus(friendlyError(err), true);
       } finally {
         saveNameBtn.disabled = false;
+      }
+    });
+
+    saveIdBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      const desired = cleanHandle(usernameInput.value);
+      if (desired.length < 3) {
+        showChatStatus("ID कम से कम 3 अक्षरों की रखें (केवल a-z, 0-9 और _ इस्तेमाल करें)।", true);
+        return;
+      }
+
+      saveIdBtn.disabled = true;
+      try {
+        const snap = await db.collection("users").where("handle", "==", desired).get();
+        let takenByOther = false;
+        snap.forEach((docSnap) => {
+          if (docSnap.id !== currentUser.uid) {
+            takenByOther = true;
+          }
+        });
+
+        if (takenByOther) {
+          showChatStatus(`@${desired} पहले से किसी और ने ली है। दूसरी ID चुनें।`, true);
+          return;
+        }
+
+        currentHandle = desired;
+        usernameInput.value = desired;
+        await db.collection("users").doc(currentUser.uid).set(
+          {
+            uid: currentUser.uid,
+            email: (currentUser.email || "").toLowerCase(),
+            name: getUserDisplayLabel(currentUser),
+            handle: currentHandle,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        refreshUserHeader();
+        showChatStatus(`आपकी ID @${currentHandle} सेव हो गई!`);
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        saveIdBtn.disabled = false;
       }
     });
 
@@ -675,7 +792,7 @@
       showStatus("खाता बनाया जा रहा है...");
       try {
         const cred = await auth.createUserWithEmailAndPassword(email, password);
-        await syncUserProfileDoc(cred.user);
+        await loadOrInitUserProfile(cred.user);
         showStatus("खाता सफलतापूर्वक बन गया!");
       } catch (err) {
         showStatus(friendlyError(err), true);
@@ -695,7 +812,7 @@
       showStatus("लॉगिन किया जा रहा है...");
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
-        await syncUserProfileDoc(cred.user);
+        await loadOrInitUserProfile(cred.user);
         showStatus("सफलतापूर्वक लॉगिन हो गया!");
       } catch (err) {
         showStatus(friendlyError(err), true);
@@ -716,11 +833,13 @@
           unsubscribeUsers = null;
         }
         activeDmPartner = null;
+        currentHandle = "";
         await auth.signOut();
         emailInput.value = "";
         passwordInput.value = "";
         displayNameInput.value = "";
-        targetEmailInput.value = "";
+        usernameInput.value = "";
+        targetSearchInput.value = "";
         showStatus("आप लॉगआउट हो गए हैं।");
       } catch (err) {
         showStatus(friendlyError(err), true);
@@ -735,7 +854,7 @@
       if (!text || !currentUser) return;
 
       if (activeMode === "dm" && !activeDmPartner) {
-        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र का Email चुनें।", true);
+        showChatStatus("पहले प्राइवेट चैट के लिए किसी यूज़र की @ID या Email चुनें।", true);
         return;
       }
 
@@ -746,11 +865,13 @@
           text,
           senderUid: currentUser.uid,
           senderName: getUserDisplayLabel(currentUser),
+          senderHandle: currentHandle || getDefaultHandle(currentUser),
           senderEmail: currentUser.email || "Logged in user",
           createdAt: serverTimestamp()
         };
         if (activeMode === "dm" && activeDmPartner) {
           payload.recipientUid = activeDmPartner.uid;
+          payload.recipientHandle = activeDmPartner.handle || "";
           payload.recipientEmail = activeDmPartner.email || "";
         }
 
@@ -769,8 +890,7 @@
       if (user) {
         authSection.classList.add("hidden");
         homeSection.classList.remove("hidden");
-        refreshUserHeader();
-        await syncUserProfileDoc(user);
+        await loadOrInitUserProfile(user);
         startListeningUsers();
         if (activeMode === "dm" && activeDmPartner) {
           startListeningMessages();
