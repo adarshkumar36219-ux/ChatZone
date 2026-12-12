@@ -135,35 +135,18 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
     }
     .user-email {
       font-size: 13px;
       color: #e9d5ff;
       word-break: break-all;
     }
-    .chat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .chat-item {
-      background: rgba(14, 19, 46, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .chat-name {
-      font-size: 14px;
-      font-weight: 700;
-    }
     .chat-preview {
       font-size: 12px;
       color: #94a3b8;
-      margin-top: 3px;
     }
     .pill {
       font-size: 11px;
@@ -171,6 +154,79 @@
       background: rgba(139, 92, 246, 0.2);
       padding: 4px 8px;
       border-radius: 999px;
+      white-space: nowrap;
+    }
+    .room-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .room-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .messages-box {
+      height: 310px;
+      overflow-y: auto;
+      background: rgba(10, 14, 34, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg-item {
+      max-width: 85%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.35;
+      word-break: break-word;
+      background: rgba(39, 49, 105, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      align-self: flex-start;
+    }
+    .msg-item.mine {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      border-color: rgba(196, 181, 253, 0.35);
+    }
+    .msg-sender {
+      font-size: 11px;
+      color: #ddd6fe;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .msg-time {
+      font-size: 10px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      text-align: right;
+      opacity: 0.85;
+    }
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      margin: auto;
+      padding: 16px;
+    }
+    .send-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .send-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    .send-btn {
+      width: auto;
+      padding: 13px 16px;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -181,7 +237,7 @@
         <div class="logo">ChatZone</div>
         <div class="tagline">Connect • Chat • Share</div>
       </div>
-      <div class="badge" id="connBadge">Firebase Ready</div>
+      <div class="badge" id="connBadge">Live Firestore</div>
     </header>
 
     <!-- लॉगिन / रजिस्टर कार्ड -->
@@ -203,7 +259,7 @@
       <div class="status-msg" id="statusMsg"></div>
     </section>
 
-    <!-- लॉगिन होने के बाद दिखने वाला डैशबोर्ड -->
+    <!-- लॉगिन होने के बाद दिखने वाला रियल-टाइम चैट रूम -->
     <section class="card hidden" id="homeSection">
       <div class="user-box">
         <div>
@@ -213,15 +269,21 @@
         <button type="button" class="danger" id="logoutBtn">लॉगआउट</button>
       </div>
 
-      <div class="chat-list">
-        <div class="chat-item">
-          <div>
-            <div class="chat-name">ChatZone Welcome</div>
-            <div class="chat-preview">Authentication जुड़ गया! अगला कदम: Firestore चैट</div>
-          </div>
-          <span class="pill">Live Auth</span>
-        </div>
+      <div class="room-header">
+        <div class="room-title">ChatZone Global Room</div>
+        <span class="pill">Real-Time</span>
       </div>
+
+      <div class="messages-box" id="messagesBox">
+        <div class="empty-msg">मैसेज लोड हो रहे हैं...</div>
+      </div>
+
+      <form class="send-row" id="messageForm">
+        <input type="text" id="messageInput" placeholder="मैसेज लिखें..." autocomplete="off">
+        <button type="submit" class="send-btn" id="sendBtn">भेजें</button>
+      </form>
+
+      <div class="status-msg" id="chatStatus"></div>
     </section>
   </div>
 
@@ -234,6 +296,15 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBBFrBtxpwqaOZ_nM8NVTkaC6n-P2Hj6aM",
@@ -247,6 +318,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
 
     const authSection = document.getElementById("authSection");
     const homeSection = document.getElementById("homeSection");
@@ -258,9 +330,23 @@
     const statusMsg = document.getElementById("statusMsg");
     const currentUserEmail = document.getElementById("currentUserEmail");
 
+    const messagesBox = document.getElementById("messagesBox");
+    const messageForm = document.getElementById("messageForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chatStatus = document.getElementById("chatStatus");
+
+    let unsubscribeMessages = null;
+    let currentUser = null;
+
     function showStatus(msg, isError = false) {
       statusMsg.textContent = msg;
       statusMsg.style.color = isError ? "#FCA5A5" : "#86EFAC";
+    }
+
+    function showChatStatus(msg, isError = false) {
+      chatStatus.textContent = msg;
+      chatStatus.style.color = isError ? "#FCA5A5" : "#86EFAC";
     }
 
     function friendlyError(err) {
@@ -271,7 +357,67 @@
       if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
         return "Email या Password गलत है।";
       }
+      if (code === "permission-denied") {
+        return "Firestore अनुमति नहीं मिली। कृपया Rules जांचें।";
+      }
       return "कुछ गड़बड़ी हुई: " + (err?.message || "दोबारा कोशिश करें");
+    }
+
+    function formatTime(ts) {
+      if (!ts || !ts.toDate) return "अभी";
+      return ts.toDate().toLocaleTimeString("hi-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function startListeningMessages() {
+      if (unsubscribeMessages) {
+        unsubscribeMessages();
+        unsubscribeMessages = null;
+      }
+
+      const q = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+      unsubscribeMessages = onSnapshot(
+        q,
+        (snapshot) => {
+          messagesBox.innerHTML = "";
+          if (snapshot.empty) {
+            messagesBox.innerHTML = '<div class="empty-msg">अभी कोई मैसेज नहीं है। पहला मैसेज भेजकर शुरुआत करें!</div>';
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const isMine = currentUser && data.senderUid === currentUser.uid;
+
+            const item = document.createElement("div");
+            item.className = "msg-item" + (isMine ? " mine" : "");
+
+            const sender = document.createElement("div");
+            sender.className = "msg-sender";
+            sender.textContent = isMine ? "आप" : (data.senderEmail || "User");
+
+            const text = document.createElement("div");
+            text.textContent = data.text || "";
+
+            const time = document.createElement("div");
+            time.className = "msg-time";
+            time.textContent = formatTime(data.createdAt);
+
+            item.appendChild(sender);
+            item.appendChild(text);
+            item.appendChild(time);
+            messagesBox.appendChild(item);
+          });
+
+          messagesBox.scrollTop = messagesBox.scrollHeight;
+        },
+        (err) => {
+          messagesBox.innerHTML = '<div class="empty-msg">मैसेज लोड करने में समस्या आई।</div>';
+          showChatStatus(friendlyError(err), true);
+        }
+      );
     }
 
     registerBtn.addEventListener("click", async () => {
@@ -315,6 +461,10 @@
     logoutBtn.addEventListener("click", async () => {
       logoutBtn.disabled = true;
       try {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
         await signOut(auth);
         emailInput.value = "";
         passwordInput.value = "";
@@ -326,12 +476,41 @@
       }
     });
 
+    messageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text || !currentUser) return;
+
+      sendBtn.disabled = true;
+      showChatStatus("");
+      try {
+        await addDoc(collection(db, "messages"), {
+          text,
+          senderUid: currentUser.uid,
+          senderEmail: currentUser.email || "Logged in user",
+          createdAt: serverTimestamp()
+        });
+        messageInput.value = "";
+        messageInput.focus();
+      } catch (err) {
+        showChatStatus(friendlyError(err), true);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
     onAuthStateChanged(auth, (user) => {
+      currentUser = user;
       if (user) {
         authSection.classList.add("hidden");
         homeSection.classList.remove("hidden");
         currentUserEmail.textContent = user.email || "Logged in user";
+        startListeningMessages();
       } else {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+          unsubscribeMessages = null;
+        }
         homeSection.classList.add("hidden");
         authSection.classList.remove("hidden");
       }
@@ -339,4 +518,3 @@
   </script>
 </body>
 </html>
-
