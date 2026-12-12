@@ -1,58 +1,342 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChatZone</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#101322;color:white;font-family:Arial;padding:22px}
-.app{max-width:430px;margin:auto}
-header{display:flex;justify-content:space-between;padding:20px 0}
-.logo{font-size:28px;font-weight:bold;color:#a78bfa}
-h2{margin:25px 0 18px}
-input{width:100%;padding:16px;border:1px solid #343950;border-radius:14px;background:#1b2033;color:white;font-size:15px;margin-bottom:20px}
-.chat{display:flex;align-items:center;gap:13px;padding:18px 8px;border-bottom:1px solid #292d43}
-.avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#06b6d4);display:grid;place-items:center;font-size:21px}
-.details{flex:1}
-.details p{color:#a5acc0;font-size:13px;margin-top:6px}
-.online{color:#34d399;font-size:12px}
-nav{display:flex;justify-content:space-around;margin-top:30px;padding:18px;background:#20253a;border-radius:16px;color:#a78bfa}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatZone • Connect • Chat • Share</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d1646 0%, #0b0f24 65%);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(18, 23, 54, 0.92);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      align-self: flex-start;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #a78bfa, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .tagline {
+      font-size: 12px;
+      color: #c4b5fd;
+      margin-top: 2px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.25);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #ddd6fe;
+      white-space: nowrap;
+    }
+    .card {
+      background: rgba(27, 34, 78, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .subtext {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background: #0e132e;
+      color: #ffffff;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #a78bfa;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+    }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    button.danger {
+      background: rgba(220, 38, 38, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #fDE68A;
+      min-height: 18px;
+    }
+    .hidden {
+      display: none;
+    }
+    .user-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-email {
+      font-size: 13px;
+      color: #e9d5ff;
+      word-break: break-all;
+    }
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .chat-item {
+      background: rgba(14, 19, 46, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .chat-preview {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .pill {
+      font-size: 11px;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.2);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+  </style>
 </head>
 <body>
-<div class="app">
-<header>
-<div class="logo">ChatZone.</div>
-<div>👤</div>
-</header>
-<h2>Messages 💬</h2>
-<input id="search" placeholder="🔍 Search conversations..." oninput="searchChats()">
-<div id="chatList">
-<div class="chat">
-<div class="avatar">A</div>
-<div class="details"><b>Alex Morgan</b><p>Hey! How are you?</p></div>
-<span class="online">Online</span>
-</div>
-<div class="chat">
-<div class="avatar">S</div>
-<div class="details"><b>Sarah Wilson</b><p>See you tomorrow!</p></div>
-</div>
-<div class="chat">
-<div class="avatar">J</div>
-<div class="details"><b>James Smith</b><p>That's amazing!</p></div>
-</div>
-</div>
-<nav>🏠 Home　💬 Chats　👥 Groups　👤 Profile</nav>
-</div>
-<script>
-function searchChats(){
-const q=document.getElementById("search").value.toLowerCase();
-document.querySelectorAll(".chat").forEach(c=>{
-c.style.display=c.innerText.toLowerCase().includes(q)?"flex":"none";
-});
-}
-</script>
+  <div class="app">
+    <header>
+      <div>
+        <div class="logo">ChatZone</div>
+        <div class="tagline">Connect • Chat • Share</div>
+      </div>
+      <div class="badge" id="connBadge">Firebase Ready</div>
+    </header>
+
+    <!-- लॉगिन / रजिस्टर कार्ड -->
+    <section class="card" id="authSection">
+      <h2>खाता बनाएँ या लॉगिन करें</h2>
+      <p class="subtext">Email और Password डालकर नया खाता बनाएँ या पहले से बने खाते में लॉगिन करें।</p>
+
+      <label for="emailInput">Email पता</label>
+      <input type="email" id="emailInput" placeholder="naam@example.com" autocomplete="email">
+
+      <label for="passwordInput">Password (कम से कम 6 अक्षर)</label>
+      <input type="password" id="passwordInput" placeholder="••••••" autocomplete="current-password">
+
+      <div class="btn-row">
+        <button type="button" id="registerBtn">नया खाता बनाएँ</button>
+        <button type="button" class="secondary" id="loginBtn">लॉगिन</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+    </section>
+
+    <!-- लॉगिन होने के बाद दिखने वाला डैशबोर्ड -->
+    <section class="card hidden" id="homeSection">
+      <div class="user-box">
+        <div>
+          <div class="chat-preview">लॉगिन किया गया खाता:</div>
+          <div class="user-email" id="currentUserEmail"></div>
+        </div>
+        <button type="button" class="danger" id="logoutBtn">लॉगआउट</button>
+      </div>
+
+      <div class="chat-list">
+        <div class="chat-item">
+          <div>
+            <div class="chat-name">ChatZone Welcome</div>
+            <div class="chat-preview">Authentication जुड़ गया! अगला कदम: Firestore चैट</div>
+          </div>
+          <span class="pill">Live Auth</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBBFrBtxpwqaOZ_nM8NVTkaC6n-P2Hj6aM",
+      authDomain: "chatzone-59c37.firebaseapp.com",
+      projectId: "chatzone-59c37",
+      storageBucket: "chatzone-59c37.firebasestorage.app",
+      messagingSenderId: "342880667296",
+      appId: "1:342880667296:web:644314b437bb182347abc5",
+      measurementId: "G-SXD68FC3ZJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const authSection = document.getElementById("authSection");
+    const homeSection = document.getElementById("homeSection");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const registerBtn = document.getElementById("registerBtn");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const currentUserEmail = document.getElementById("currentUserEmail");
+
+    function showStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.style.color = isError ? "#FCA5A5" : "#86EFAC";
+    }
+
+    function friendlyError(err) {
+      const code = err?.code || "";
+      if (code === "auth/email-already-in-use") return "यह Email पहले से रजिस्टर्ड है। लॉगिन करके देखें।";
+      if (code === "auth/invalid-email") return "कृपया सही Email पता लिखें।";
+      if (code === "auth/weak-password") return "Password कम से कम 6 अक्षरों का होना चाहिए।";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Email या Password गलत है।";
+      }
+      return "कुछ गड़बड़ी हुई: " + (err?.message || "दोबारा कोशिश करें");
+    }
+
+    registerBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        showStatus("कृपया Email और Password दोनों भरें।", true);
+        return;
+      }
+      registerBtn.disabled = true;
+      showStatus("खाता बनाया जा रहा है...");
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        showStatus("खाता सफलतापूर्वक बन गया!");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        registerBtn.disabled = false;
+      }
+    });
+
+    loginBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) {
+        showStatus("कृपया Email और Password दोनों भरें।", true);
+        return;
+      }
+      loginBtn.disabled = true;
+      showStatus("लॉगिन किया जा रहा है...");
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showStatus("सफलतापूर्वक लॉगिन हो गया!");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
+        await signOut(auth);
+        emailInput.value = "";
+        passwordInput.value = "";
+        showStatus("आप लॉगआउट हो गए हैं।");
+      } catch (err) {
+        showStatus(friendlyError(err), true);
+      } finally {
+        logoutBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authSection.classList.add("hidden");
+        homeSection.classList.remove("hidden");
+        currentUserEmail.textContent = user.email || "Logged in user";
+      } else {
+        homeSection.classList.add("hidden");
+        authSection.classList.remove("hidden");
+      }
+    });
+  </script>
 </body>
 </html>
+
